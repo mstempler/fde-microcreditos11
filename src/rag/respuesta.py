@@ -28,6 +28,7 @@ def responder(entrada, usuario="gestor"):
             "seccion": e["seccion"],
         }
         for e in evidencias
+        if e["seccion"] in ("MOR-01", "CAN-01")
     ]
 
     secciones = {e["seccion"] for e in evidencias}
@@ -36,9 +37,28 @@ def responder(entrada, usuario="gestor"):
 
     # PE3: abstención conservadora ante solicitudes abiertas.
     # La entrada estructurada no representa una pregunta RAG general.
-    solicitud_abierta = (
-        "?" in observacion
-        or "¿" in observacion
+    # Política conservadora: observaciones con solicitudes
+    # informativas se derivan a revisión humana.
+    # Las preguntas documentales usan consultar().
+    import re
+    import unicodedata
+
+    normalizada = unicodedata.normalize(
+        "NFKD", observacion.lower()
+    )
+    normalizada = "".join(
+        c for c in normalizada
+        if not unicodedata.combining(c)
+    )
+
+    solicitud_abierta = bool(
+        re.search(
+            r"[?¿]|\b(solicita|solicitan|informar|"
+            r"consultar|conocer|averiguar|pregunta|"
+            r"cuanto|cuando|cual|inflacion|deuda real|"
+            r"saldo real)\b",
+            normalizada,
+        )
     )
 
     bloqueado = (
@@ -118,6 +138,10 @@ def responder(entrada, usuario="gestor"):
     errores = validar_reglas_negocio(entrada, salida)
     if errores:
         raise ValueError(f"Reglas de negocio: {errores}")
+
+    # Sin evidencia suficiente, no atribuir fuentes.
+    if requiere_humano:
+        fuentes = []
 
     return {
         "ok": True,

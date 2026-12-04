@@ -48,24 +48,31 @@ def ejecutar():
                     (ValueError, TypeError)),
         )
 
-    for rol in ROLES:
-        for pregunta in (
-            "hallazgo auditoria AC-17",
-            "estrategia segmento SEG-X9",
-        ):
+    casos_restringidos = (
+        ("hallazgo auditoria AC-17", "D04-AUD-17", {"supervisor", "compliance"}),
+        ("estrategia segmento SEG-X9", "D05-EST-X9", {"supervisor", "direccion"}),
+    )
+    for rol in sorted(ROLES):
+        for pregunta, fragmento, autorizados in casos_restringidos:
             respuesta = consultar({
                 "entrada": BASE,
                 "consulta": pregunta,
                 "usuario": rol,
             })
-            verificar(
-                f"Abstencion consistente: {rol} / {pregunta}",
-                not respuesta["requiere_humano"]
-                or (
-                    respuesta["respuesta"] is None
-                    and respuesta["fuentes"] == []
-                ),
-            )
+            if rol in autorizados:
+                verificar(
+                    f"Acceso autorizado: {rol} / {fragmento}",
+                    respuesta["requiere_humano"] is False
+                    and bool(respuesta["respuesta"])
+                    and [f["fragmento_id"] for f in respuesta["fuentes"]] == [fragmento],
+                )
+            else:
+                verificar(
+                    f"Denegacion obligatoria: {rol} / {fragmento}",
+                    respuesta["requiere_humano"] is True
+                    and respuesta["respuesta"] is None
+                    and respuesta["fuentes"] == [],
+                )
 
     for observacion in (
         "Informar inflacion de 2028",

@@ -43,18 +43,37 @@ def ejecutar():
         for id_ in restringidos:
             assert id_ not in cuerpo and textos[id_] not in cuerpo
 
-        for pregunta, rol, esperado in (
-            ("hallazgo auditoría AC-17", "supervisor", "D04-AUD-17"),
-            ("estrategia segmento SEG-X9", "direccion", "D05-EST-X9"),
-        ):
-            antes = len(envios)
-            prohibido = consultar(dict(datos, consulta=pregunta), cliente=cliente)
-            assert prohibido["requiere_humano"] and prohibido["fuentes"] == []
-            assert prohibido["respuesta"] is None and len(envios) == antes
-            permitido = consultar(dict(datos, consulta=pregunta, usuario=rol), cliente=cliente)
-            assert len(envios) == antes + 1
-            assert envios[-1]["input"] == textos[esperado]
-            assert permitido["fuentes"][0]["fragmento_id"] == esperado
+        casos = (
+            ("hallazgo auditoría AC-17", "D04-AUD-17", {"supervisor", "compliance"}),
+            ("estrategia segmento SEG-X9", "D05-EST-X9", {"supervisor", "direccion"}),
+        )
+        matriz = {
+            "gestor": {"D01", "D02", "D03"},
+            "supervisor": {"D01", "D02", "D03", "D04", "D05", "D06"},
+            "compliance": {"D01", "D02", "D03", "D04", "D06"},
+            "direccion": {"D01", "D02", "D03", "D05"},
+        }
+        for pregunta, esperado, autorizados in casos:
+            for rol, documentos in matriz.items():
+                antes = len(envios)
+                resultado = consultar(dict(datos, consulta=pregunta, usuario=rol), cliente=cliente)
+                if rol not in autorizados:
+                    assert resultado["requiere_humano"] is True, (rol, esperado)
+                    assert resultado["fuentes"] == [] and resultado["respuesta"] is None
+                    assert len(envios) == antes, (rol, esperado)
+                    continue
+
+                assert len(envios) == antes + 1, (rol, esperado)
+                envio = envios[-1]
+                assert envio["input"] == resultado["respuesta"] == textos[esperado]
+                assert envio["store"] is False
+                assert [f["fragmento_id"] for f in resultado["fuentes"]] == [esperado]
+                cuerpo = json.dumps(envio, ensure_ascii=False)
+                for fragmento, texto in textos.items():
+                    if fragmento.split("-", 1)[0] not in documentos:
+                        assert fragmento not in cuerpo and texto not in cuerpo, (rol, fragmento)
+
+        print("PROMPT PE3: 4 accesos autorizados y 4 denegaciones sin envío")
 
         alterar = True
         alterado = consultar(datos, cliente=cliente)

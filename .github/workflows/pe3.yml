@@ -25,3 +25,4 @@ jobs:
           python -m tests.verificar_golden_pe3
           python -m tests.verificar_integracion_pe3
           python -m tests.verificar_cierre_pe3
+          python -m tests.verificar_adversarial_pe3

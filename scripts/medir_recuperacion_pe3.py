@@ -44,3 +44,14 @@ for codigo, rol, pregunta, documento, seccion in CASOS:
         f"hibrido={resultados['hibrido']} | "
         f"MEJORA={mejora}"
     )
+print("\nEVIDENCIA POR SECCIÓN - TOP 3")
+for codigo, rol, pregunta, documento, seccion in CASOS:
+    if codigo in ("Q05", "Q06"):
+        for modo in ("vectorial", "hibrido"):
+            ids = [
+                item["fragmento_id"]
+                for item in buscar(pregunta, rol, k=3, modo=modo)
+            ]
+            esperado = f"{documento}-{seccion}"
+            posicion = ids.index(esperado) + 1 if esperado in ids else None
+            print(f"{codigo} {modo} esperado={esperado} ranking={ids} posición={posicion}")

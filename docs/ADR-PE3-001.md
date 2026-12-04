@@ -75,3 +75,26 @@ CI: `.github/workflows/pe3.yml`, ejecutada sobre Ubuntu y Python 3.11.
 
 ## Preservación
 No se modifican archivos de implementación, pruebas o evidencias PE2.
+
+## Verificación de cierre
+
+La comparación original de unidades distintas queda como referencia
+histórica. El script corregido lleva ambas configuraciones a documentos
+únicos y aplica Top 3 tras deduplicar. En el corpus sintético, ambos
+índices obtienen 8/8 en modo vectorial y 8/8 en híbrido. El gestor tiene
+sólo tres documentos accesibles, lo que limita la capacidad del corte
+Top 3 documental para distinguir rankings. En Top 3 de secciones, se
+mantiene el resultado de 6/8 vectorial y 8/8 híbrido.
+
+PE3 conserva el modo extractivo y agrega una ruta opcional con modelo.
+La prueba usa el SDK real contra un transporte HTTP simulado, captura
+el cuerpo serializado y verifica que la evidencia restringida no se
+incluya. Las solicitudes sin soporte autorizado no llegan al modelo.
+La extracción se acepta sólo si el texto devuelto coincide con la
+sección enviada. La prueba no mide calidad ni disponibilidad del
+proveedor en vivo.
+
+La respuesta estructurada aplica la revisión humana fuera del rango
+1-30 especificado por MOR-01. Se verifican 0, 1, 10, 11, 20, 21, 30 y 31.
+La CI incorpora la prueba de transporte, las comprobaciones de frontera
+y ambos scripts de medición.

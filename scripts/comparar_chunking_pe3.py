@@ -87,7 +87,7 @@ def buscar_b(consulta, rol, k=3, modo="hibrido"):
     )[:k]
 
 
-print("\nCOMPARACIÓN REAL — RECALL@3")
+print("\nCOMPARACIÓN DOCUMENTAL — RECALL@3")
 
 for modo in ("vectorial", "hibrido"):
     aciertos_a = 0
@@ -100,18 +100,13 @@ for modo in ("vectorial", "hibrido"):
         documento = esperado.split("-")[0]
 
         resultados_a = buscar(
-            pregunta, rol, k=3, modo=modo
+            pregunta, rol, k=origen.count(), modo=modo
         )
 
-        ids_a = {
-            r["fragmento_id"] for r in resultados_a
-        }
+        ids_a = list(dict.fromkeys(r["documento"] for r in resultados_a))[:3]
+        ids_b = buscar_b(pregunta, rol, k=3, modo=modo)
 
-        ids_b = set(
-            buscar_b(pregunta, rol, k=3, modo=modo)
-        )
-
-        acierto_a = esperado in ids_a
+        acierto_a = documento in ids_a
         acierto_b = documento in ids_b
 
         aciertos_a += acierto_a
@@ -119,8 +114,8 @@ for modo in ("vectorial", "hibrido"):
 
         print(
             codigo, modo,
-            "A:", "OK" if acierto_a else "FALLA",
-            "B:", "OK" if acierto_b else "FALLA",
+            "esperado:", documento, "A:", ids_a, "OK" if acierto_a else "FALLA",
+            "B:", ids_b, "OK" if acierto_b else "FALLA",
         )
 
     print(

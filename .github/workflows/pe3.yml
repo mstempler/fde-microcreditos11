@@ -26,3 +26,8 @@ jobs:
           python -m tests.verificar_integracion_pe3
           python -m tests.verificar_cierre_pe3
           python -m tests.verificar_adversarial_pe3
+          python -m tests.verificar_modelo_pe3
+      - name: Measure PE3 retrieval
+        run: |
+          python -m scripts.comparar_chunking_pe3
+          python -m scripts.medir_recuperacion_pe3

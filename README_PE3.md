@@ -1,97 +1,41 @@
 # PE3 — RAG seguro para MicroCréditos11
 
+PE3 indexa seis documentos sintéticos como 18 secciones en ChromaDB.
+Aplica los permisos por rol dentro de la base antes de recuperar candidatos
+para el ranking vectorial y BM25. RRF fusiona ambos rankings.
 
+## Respuestas
 
-\## Objetivo
+- `consultar(datos)` devuelve la sección autorizada que responde a la
+  intención o deriva a un humano con respuesta nula y fuentes vacías.
+- `consultar_con_modelo(datos)` habilita la ruta con OpenAI. El modelo
+  recibe únicamente la sección autorizada seleccionada, sin la consulta,
+  otros candidatos ni los campos del caso. La salida debe coincidir
+  literalmente con el fragmento para poder publicarse. Requiere
+  `OPENAI_API_KEY`. Las pruebas interceptan la solicitud HTTP serializada.
+- `responder(entrada)` aplica las reglas estructuradas de gestión y deriva
+  la mora fuera de 1 a 30 días según D01/MOR-01. El esquema PE3 acepta
+  valores no negativos para poder representar la derivación. Los esquemas
+  y el motor de PE2 se conservan.
 
-Implementar recuperación documental híbrida con control de acceso por roles, trazabilidad de fuentes y abstención ante evidencia insuficiente. Se utilizan documentos sintéticos.
+## Reproducibilidad
 
-
-
-\## Arquitectura
-
-\- Ingesta: `src/rag/ingesta.py`.
-
-\- Base vectorial: ChromaDB persistente.
-
-\- Corpus: seis documentos y 18 fragmentos por sección.
-
-\- Metadatos: documento, sección, versión, fragmento y roles.
-
-\- Recuperación: `src/rag/busqueda.py`.
-
-\- Algoritmos: búsqueda vectorial, BM25 y Reciprocal Rank Fusion.
-
-\- Seguridad: filtros ACL aplicados en ChromaDB antes de recuperar.
-
-\- Consulta documental: `src/rag/consulta.py`.
-
-\- Respuesta estructurada: `src/rag/respuesta.py`.
-
-
-
-\## Decisiones técnicas
-
-El chunking por sección preserva referencias documentales precisas. ChromaDB permite ejecución local y persistencia sin infraestructura externa. Pinecone sería una alternativa gestionada cuando se justifiquen sus costos y requisitos operativos.
-
-
-
-\## Evaluación observada
-
-\- Golden Set: 10/10 casos aprobados.
-
-\- ACL: 32 búsquedas verificadas.
-
-\- Integración y abstención: 6/6.
-
-\- Chunking A, vectorial, Recall@3: 6/8.
-
-\- Chunking A, híbrido, Recall@3: 8/8.
-
-\- Chunking B, vectorial e híbrido, Recall@3: 8/8.
-
-\- Q05 y Q06: recuperación híbrida superior a vectorial en A.
-
-
-
-La comparación A/B evalúa unidades diferentes: secciones frente a documentos completos. No demuestra superioridad global de A.
-
-
-
-\## Reproducibilidad
-
-Ejecutar desde la raíz del repositorio, con dependencias instaladas:
-
-
+Ejecutar desde la raíz, con Python 3.11 y un índice nuevo:
 
 ```powershell
-
+python -m pip install -r requirements.txt
 python -m src.rag.ingesta
-
-python -m tests.verificar\_acl\_pe3
-
-python -m tests.verificar\_golden\_pe3
-
-python -m tests.verificar\_integracion\_pe3
-
-python -m tests.verificar\_cierre\_pe3
-
+python -m tests.verificar_acl_pe3
+python -m tests.verificar_golden_pe3
+python -m tests.verificar_integracion_pe3
+python -m tests.verificar_cierre_pe3
+python -m tests.verificar_adversarial_pe3
+python -m tests.verificar_modelo_pe3
+python -m scripts.comparar_chunking_pe3
+python -m scripts.medir_recuperacion_pe3
 ```
 
-
-
-\## Seguridad y limitaciones
-
-Los permisos se filtran dentro de las consultas a ChromaDB. PE3 utiliza extracción documental y decisiones determinísticas, sin llamadas a un LLM en este flujo. No se afirma haber probado la seguridad de un prompt LLM. Las mediciones corresponden a un corpus sintético reducido y no prueban escalabilidad de producción.
-
-
-
-\## Preservación de PE2
-
-Los contratos, motor, scripts y evidencias de PE2 permanecen fuera del alcance de modificaciones de PE3.
-
-
-
-\## Estado
-
-Documentación preliminar. Pendientes: pruebas adversariales, CI ejecutada, comparación adicional de chunking e informe académico final.
+La comparación por documento proyecta y deduplica las secciones de A
+antes del Top 3 y usa la misma referencia documental en B. La evaluación
+por sección se conserva en un script separado. Véase el
+[ADR-PE3-001](docs/ADR-PE3-001.md).

@@ -1,3 +1,5 @@
+from pydantic import Field
+
 from src.contratos import (
     Entrada, Salida, Canal, Prioridad, TipoConsulta
 )
@@ -6,11 +8,17 @@ from src.rag.busqueda import buscar
 from src.rag.ingesta import ROLES
 
 
+class EntradaGestionPE3(Entrada):
+    dias_mora: int = Field(ge=0)
+
+
 def responder(entrada, usuario="gestor"):
     if usuario not in ROLES:
         raise PermissionError("Rol no autorizado")
 
-    entrada = Entrada.model_validate(entrada)
+    if isinstance(entrada, Entrada):
+        entrada = entrada.model_dump()
+    entrada = EntradaGestionPE3.model_validate(entrada)
 
     consulta = (
         f"Clasificación y prioridad de mora de "
@@ -65,6 +73,7 @@ def responder(entrada, usuario="gestor"):
         entrada.contacto_prohibido
         or entrada.tipo_consulta != TipoConsulta.COBRANZA
         or solicitud_abierta
+        or not 1 <= entrada.dias_mora <= 30
     )
 
     if bloqueado:

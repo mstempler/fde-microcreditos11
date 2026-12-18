@@ -1,25 +1,35 @@
-# Auditoría PE4
-Commit ejecutable auditado: 2eb5eb2eabf3868b5ac13cb80863c98488b4bf51.
-CI: https://github.com/mstempler/fde-microcreditos11/actions/runs/50190105741
-Resultado: SUCCESS. Siete pruebas unitarias, RAG ingestado y cinco escenarios.
-Windows local: siete pruebas unitarias pasan tras corregir cierre SQLite.
-Evidencias JSON y Mermaid extraídos del log real de esa CI, sin recrear resultados.
+# Matriz de cumplimiento PE4
+Base preservada: pe3-hardening, 2ec3bd53924cb8d645e39a07156717e06010e174.
+Rama: pe4-orquestacion-supervisada. PR #3 en borrador, sin fusionar.
+No se modificaron archivos de PE1, PE2, PE3 ni la rama Playground.
 
-| Criterio | Peso | Estado y evidencia |
+| Criterio oficial | Peso | Evidencia verificable |
 |---|---:|---|
-| Grafo y bucle | 20% | Verificado en demo: cuatro nodos, máximo configurable y corte a tres pasos. Planificador LLM opcional sin ejecución real. |
-| Checkpointer | 15% | SQLite durable; nuevo grafo y nueva conexión recuperan el mismo thread_id. |
-| Interrupt | 30% | Pausa sin mutación, aprobación ejecutada, rechazo sin escritura; ledger vinculado a parámetros. Identidad simulada. |
-| MCP | 20% | tools/list y tools/call reales por stdio; dos herramientas tipadas; intento directo sin aprobación denegado. |
-| Conversaciones y decisiones | 15% | Cinco trazas y decisiones técnicas. Bitácora incompleta para tres prompts independientes; un error real del código asistido corregido. |
+| Grafo y bucle limitado | 20% | src/pe4/graph.py; cuatro nodos requeridos, corte explícito con MAX_PASOS configurable 1–30. Grafo exportado en evidencias/pe4/grafo.mmd. |
+| Estado persistente | 15% | AsyncSqliteSaver: nueva conexión y grafo reconstruido recuperan pedir_aprobacion con el mismo thread_id en demo.py. |
+| Aprobación humana | 30% | Interrupt muestra herramienta y parámetros. Casos aprobado/rechazado y pausa sin escritura. Ledger privado ligado a parámetros; decisiones inmutables e idempotentes. Supervisor simulado. |
+| Servidor MCP | 20% | SDK MCP stdio real, dos tools tipadas, tools/list y tools/call; JSON con schemas, resultados y denegación de bypass directo en conversaciones.json. |
+| Conversaciones, trazas y decisiones | 15% | Cinco escenarios deterministas; tres adicionales con LLM real; tres prompts reales de revisión, error de código corregido y decisiones en README_PE4.md. |
+
+## Evidencia de ejecución
+- CI #7 aprobada en 545bc4f: https://github.com/mstempler/fde-microcreditos11/actions/runs/50312557472
+- Windows local: nueve pruebas de seguridad aprobadas.
+- LLM real 18/12/2026: lectura, escritura aprobada y rechazo, con 2/2/1 llamadas.
+  evidencias/pe4/llm_real.json registra response IDs, modelo, usage y traza del grafo.
+  Solo casos ficticios. No es una simulación del proveedor.
+- Tres prompts reales de revisión de código: bitacora_prompts_reales.json.
+  Son posteriores a la primera implementación y las respuestas son acotadas.
+- Google Docs informó tres páginas en Word Count, sin exportar PDF.
+- Última CI y commit: consultar PR #3 para la revisión final.
 
 ## Recomendación
-NO-GO académico: no atribuir 100% antes de resolver el requisito documental
-de tres prompts y evaluar la ruta dinámica. No es una calificación del docente.
-No se entrega ni se genera PDF. Diseño de tres páginas pendiente de verificar
-en representación paginada; no se exporta para respetar la instrucción del usuario.
+GO técnico para revisión interna de PE4 una vez que la CI del commit final quede
+aprobada. Cobertura documental de los cinco bloques: 100% de los requisitos
+enumerados; no equivale a nota garantizada del docente.
+No se realiza entrega académica, merge ni exportación PDF sin autorización.
 
-## Límites enterprise
-Prototipo local con datos sintéticos. El host es confiable; el aprobador es
-simulado. No constituye identidad autenticada ni auditoría inviolable.
-PE5 exige ACL por caso, autenticación, concurrencia optimista y adaptador legacy.
+## Límites
+Prototipo local con datos ficticios y decisiones humanas simuladas.
+No hay identidad de red verificada ni auditoría inviolable.
+PE5 requiere autenticación, ACL por caso, concurrencia optimista y adaptador legacy.
+Las tres sesiones LLM son pruebas funcionales, no una medición estadística.

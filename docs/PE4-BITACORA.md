@@ -33,3 +33,5 @@ Un reinicio entre registrar aprobación y guardar checkpoint podía repetir el
 INSERT y fallar. Backend.aprobar ahora acepta exactamente la misma decisión
 sin duplicarla y rechaza cambios de decisión o parámetros. Dos pruebas cubren
 repetición y rechazo inmutable. No se atribuye este hallazgo al modelo.
+
+Ejecución local con SDK real: el proxy SOCKS del entorno requirió socksio, dependencia opcional de transporte. Se añadió a requirements-pe4.txt; no se alteró el proxy ni se desactivó TLS.

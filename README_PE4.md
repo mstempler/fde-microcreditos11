@@ -34,7 +34,7 @@ y autorizar acceso al thread antes de ofrecer una interfaz multiusuario.
 ## Decisiones y PE5
 Un agente permite elegir consultas sucesivas según evidencia y estado;
 un flujo fijo alcanza para los cinco escenarios guionados, pero no prueba
-la adaptación del LLM. La ruta dinámica necesita evaluación específica.
+la adaptación del LLM. La ruta dinámica cuenta con tres escenarios reales adicionales; esto no equivale a una evaluación estadística de calidad.
 Toda mutación de negocio requiere aprobación explícita; leer políticas no.
 Se permiten seis decisiones como presupuesto inicial para consultar política,
 leer caso, contrastar evidencia, proponer cambio y cerrar con margen.
@@ -48,3 +48,16 @@ optimista para evitar cambios entre aprobación y ejecución y auditoría extern
 ## Estado
 No se ha realizado entrega académica ni exportación PDF.
 Ver docs/PE4-BITACORA.md para limitaciones probatorias.
+
+## Validación con modelo real (opcional, con costo de API)
+Guardar OPENAI_API_KEY en .env local, excluido por .gitignore, y ejecutar:
+`python -m src.pe4.live`
+Solo transmite consultas y casos ficticios; store=False. La aprobación sigue
+simulada por el host y nunca la decide el modelo. Evidencia: llm_real.json.
+El 18/12/2026 pasaron lectura, aprobación y rechazo con gpt-4.1-mini:
+2, 2 y 1 llamadas reales respectivamente, con ID y usage por llamada.
+La demo de cinco conversaciones permanece determinista y reproducible sin clave.
+No activar llamadas de API pagas automáticamente en CI.
+
+Google Docs confirmó tres páginas en vista paginada sin exportar PDF.
+Ver docs/PE4-MATRIZ.md para la auditoría final y las limitaciones de producción.

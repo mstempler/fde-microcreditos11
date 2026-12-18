@@ -33,7 +33,7 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
             action = planner(s) if planner else dict(s["plan"][i])
         except Exception as exc:
             backend.audit("planificador_error", {"tipo":type(exc).__name__})
-            return {"fin":"error_planificador"}
+            return {"fin":"error_planificador", "traza":[{"nodo":"decidir","error":type(exc).__name__}]}
         if action["tool"] == "responder":
             return {"fin":"completo"}
         if action["tool"] not in ("buscar_documentos", "leer_caso", "actualizar_caso"):
@@ -41,7 +41,7 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
         if action["tool"] == "actualizar_caso":
             action["args"]["operacion"] = action["args"].get("operacion", str(uuid4()))
         return {"accion":action, "pasos":pasos+1, "pendiente_aprobacion":action["tool"]=="actualizar_caso",
-                "traza":[{"nodo":"decidir","tool":action["tool"],"pasos":pasos+1}]}
+                "traza":[{"nodo":"decidir","tool":action["tool"],"pasos":pasos+1,"motivo":action.get("motivo","Escenario reproducible")}]}
     def pedir_aprobacion(s):
         a = s["accion"]
         decision = interrupt({"accion":a["tool"], "parametros":a["args"], "aprobador":"supervisor"})

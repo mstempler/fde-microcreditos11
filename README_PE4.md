@@ -61,3 +61,36 @@ No activar llamadas de API pagas automáticamente en CI.
 
 Google Docs confirmó tres páginas en vista paginada sin exportar PDF.
 Ver docs/PE4-MATRIZ.md para la auditoría final y las limitaciones de producción.
+
+## Cierre de evidencias: diálogos y decisión adaptativa
+conversaciones.json y llm_real.json conservan mensajes completos, respuesta_final,
+traza, pausa y estado antes/después. Las decisiones de aprobación de las demos
+son explícitamente simuladas. El modelo no aprueba escrituras.
+responder construye su salida con datos y citas de herramientas ejecutadas,
+sin agregar una explicación generada que no pueda verificarse contra ellas.
+
+### Caso adaptativo con RAG PE3 real
+En un entorno confiable con dependencias instaladas y RAG ingestado:
+`python -m src.pe4.adaptive`
+La misma consulta se ejecuta sobre dos estados: pendiente y en_revision.
+El LLM elige herramientas según lo observado. La prueba exige recuperar RES-02
+y leer el caso en ambas sesiones, una escritura aprobada en la primera y
+cero nuevas operaciones en la segunda.
+
+### Transporte remoto usado en la evidencia
+Windows bloqueó una DLL de gRPC del entorno local. No se desactivó esa política.
+Se ejecutó el RAG original en GitHub Actions y el grafo/LLM/MCP localmente,
+con un adaptador de solicitudes/respuestas correlacionadas, no con un stub.
+`python -m src.pe4.adaptive --rag-remoto`
+1. El adaptador emite .runtime/rag_bridge/<id>.request.json.
+2. Se versiona esa solicitud ficticia en evidencias/pe4/solicitud_rag.json.
+3. El workflow PE4 ingesta el corpus y ejecuta src.pe4.rag_job con buscar() PE3.
+4. El artefacto respuesta_rag_ci.json o la línea PE4_RAG_RESULT del log contiene
+   ID, consulta, rol, k, fuentes, run_id y commit de procedencia.
+5. Se guarda esa respuesta en .runtime/rag_bridge/<id>.response.json.
+6. El grafo verifica correspondencia y continúa; repite si aparece otra consulta.
+La clave del proveedor permanece local; no se envía a GitHub ni se versiona.
+El transporte remoto es una alternativa de demostración, no un servicio
+de producción. El modo local mantiene el RAG PE3 sin cambios.
+Persistencia: docs/ADR-PE4-PERSISTENCIA.md.
+Alcance enterprise: docs/PE4-ALCANCE-ENTERPRISE.md.

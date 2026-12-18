@@ -39,13 +39,18 @@
           }
         },
         {
+          "nodo": "decidir",
+          "decision": "responder",
+          "motivo": "Consulta de estado del caso"
+        },
+        {
           "nodo": "responder",
           "fin": "completo"
         }
       ],
       "llamadas": [
         {
-          "id": "resp_017cf2350cbcbf7d016b2540beac6487d2ad5953a9cd63e0fd",
+          "id": "resp_002202ca7ed2c5e1016b256c8ecf4c87d2acbeb8d2a48de479",
           "modelo": "gpt-4.1-mini-2025-04-14",
           "usage": {
             "input_tokens": 222,
@@ -65,7 +70,7 @@
           }
         },
         {
-          "id": "resp_0f1022ada5f2e759016b2540c0a39487d2b3fe48af5015b0cd",
+          "id": "resp_0834dfc72bbc3d9a016b256c907d7887d29a16893ee15953fa",
           "modelo": "gpt-4.1-mini-2025-04-14",
           "usage": {
             "input_tokens": 337,
@@ -77,14 +82,25 @@
                 "ttl_30m_tokens": 0
               }
             },
-            "output_tokens": 54,
+            "output_tokens": 43,
             "output_tokens_details": {
               "reasoning_tokens": 0
             },
-            "total_tokens": 391
+            "total_tokens": 380
           }
         }
-      ]
+      ],
+      "mensajes": [
+        {
+          "role": "user",
+          "content": "Consulta el estado del caso ficticio MC-001 usando leer_caso y luego responde."
+        },
+        {
+          "role": "assistant",
+          "content": "Estado consultado: caso MC-001, estado pendiente."
+        }
+      ],
+      "respuesta_final": "Estado consultado: caso MC-001, estado pendiente."
     },
     {
       "thread_id": "llm-aprobar",
@@ -98,7 +114,7 @@
         "parametros": {
           "caso": "MC-001",
           "estado": "en_revision",
-          "operacion": "71c47434-86ad-4d3a-b14f-caf72ebb2860"
+          "operacion": "96e732eb-e01b-4cb5-9b12-911f68072a18"
         },
         "aprobador": "supervisor"
       },
@@ -112,7 +128,7 @@
           "nodo": "decidir",
           "tool": "actualizar_caso",
           "pasos": 1,
-          "motivo": "Solicitud de cambio de estado para revisión humana según indicación del usuario."
+          "motivo": "Solicitud de cambio a estado en_revision para revisión humana"
         },
         {
           "nodo": "pedir_aprobacion",
@@ -126,7 +142,7 @@
             "content": [
               {
                 "type": "text",
-                "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\",\n  \"operacion\": \"71c47434-86ad-4d3a-b14f-caf72ebb2860\"\n}",
+                "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\",\n  \"operacion\": \"96e732eb-e01b-4cb5-9b12-911f68072a18\"\n}",
                 "annotations": null,
                 "meta": null
               }
@@ -136,36 +152,21 @@
           }
         },
         {
+          "nodo": "decidir",
+          "decision": "responder",
+          "motivo": "Cambio realizado tras aprobación para revisión humana"
+        },
+        {
           "nodo": "responder",
           "fin": "completo"
         }
       ],
       "llamadas": [
         {
-          "id": "resp_0ab5b85b9434ff73016b2540c25d8487d28da0daa336669b25",
+          "id": "resp_05cc3b4cb905aee4016b256c92028087d2a511de13697872a6",
           "modelo": "gpt-4.1-mini-2025-04-14",
           "usage": {
             "input_tokens": 227,
-            "input_tokens_details": {
-              "cache_write_tokens": 0,
-              "cached_tokens": 0,
-              "cache_write_tokens_details": {
-                "ttl_12h_tokens": 0,
-                "ttl_30m_tokens": 0
-              }
-            },
-            "output_tokens": 69,
-            "output_tokens_details": {
-              "reasoning_tokens": 0
-            },
-            "total_tokens": 296
-          }
-        },
-        {
-          "id": "resp_091ce458725b8132016b2540c4981087d2bf108dff57f9c958",
-          "modelo": "gpt-4.1-mini-2025-04-14",
-          "usage": {
-            "input_tokens": 405,
             "input_tokens_details": {
               "cache_write_tokens": 0,
               "cached_tokens": 0,
@@ -178,10 +179,50 @@
             "output_tokens_details": {
               "reasoning_tokens": 0
             },
-            "total_tokens": 459
+            "total_tokens": 281
+          }
+        },
+        {
+          "id": "resp_02b73807879e1175016b256c935dcc87d2a11a1a0e3c45755e",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 511,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cached_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              }
+            },
+            "output_tokens": 53,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 564
           }
         }
-      ]
+      ],
+      "mensajes": [
+        {
+          "role": "user",
+          "content": "Cambia el caso ficticio MC-001 al estado en_revision usando actualizar_caso. Solicita revision humana."
+        },
+        {
+          "role": "assistant",
+          "content": "Solicito aprobación: {\"accion\": \"actualizar_caso\", \"parametros\": {\"caso\": \"MC-001\", \"estado\": \"en_revision\", \"operacion\": \"96e732eb-e01b-4cb5-9b12-911f68072a18\"}}"
+        },
+        {
+          "role": "user",
+          "content": "{\"actor\": \"supervisor\", \"aprobar\": true}",
+          "origen": "decision_de_reanudacion"
+        },
+        {
+          "role": "assistant",
+          "content": "Actualización aprobada y ejecutada: caso MC-001, estado en_revision."
+        }
+      ],
+      "respuesta_final": "Actualización aprobada y ejecutada: caso MC-001, estado en_revision."
     },
     {
       "thread_id": "llm-rechazar",
@@ -195,7 +236,7 @@
         "parametros": {
           "caso": "MC-001",
           "estado": "cerrado",
-          "operacion": "548b5788-af1c-42e7-80aa-079cf6f9244d"
+          "operacion": "53334a01-16cb-4bae-b855-9bfc8f26a993"
         },
         "aprobador": "supervisor"
       },
@@ -209,7 +250,7 @@
           "nodo": "decidir",
           "tool": "actualizar_caso",
           "pasos": 1,
-          "motivo": "Cambio solicitado para cierre del caso con revisión humana."
+          "motivo": "Solicitud de cierre de caso para revisión humana."
         },
         {
           "nodo": "pedir_aprobacion",
@@ -222,7 +263,7 @@
       ],
       "llamadas": [
         {
-          "id": "resp_0a9a3f97c8566958016b2540c64fbc87d293fb485fa1f79238",
+          "id": "resp_09c5a28f5336fd43016b256c94d31c87d28147dfb970c8c8b7",
           "modelo": "gpt-4.1-mini-2025-04-14",
           "usage": {
             "input_tokens": 226,
@@ -234,14 +275,34 @@
                 "ttl_30m_tokens": 0
               }
             },
-            "output_tokens": 53,
+            "output_tokens": 54,
             "output_tokens_details": {
               "reasoning_tokens": 0
             },
-            "total_tokens": 279
+            "total_tokens": 280
           }
         }
-      ]
+      ],
+      "mensajes": [
+        {
+          "role": "user",
+          "content": "Cambia el caso ficticio MC-001 al estado cerrado usando actualizar_caso. Solicita revision humana."
+        },
+        {
+          "role": "assistant",
+          "content": "Solicito aprobación: {\"accion\": \"actualizar_caso\", \"parametros\": {\"caso\": \"MC-001\", \"estado\": \"cerrado\", \"operacion\": \"53334a01-16cb-4bae-b855-9bfc8f26a993\"}}"
+        },
+        {
+          "role": "user",
+          "content": "{\"actor\": \"supervisor\", \"aprobar\": false}",
+          "origen": "decision_de_reanudacion"
+        },
+        {
+          "role": "assistant",
+          "content": "La propuesta fue rechazada. No se ejecutó la escritura solicitada."
+        }
+      ],
+      "respuesta_final": "La propuesta fue rechazada. No se ejecutó la escritura solicitada."
     }
   ]
 }

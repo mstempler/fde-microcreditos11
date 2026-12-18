@@ -8,14 +8,14 @@ tokenizers==0.22.1 al instalar dependencias. No se omite ninguna prueba.
 | Criterio oficial | Peso | Evidencia verificable |
 |---|---:|---|
 | Grafo y bucle limitado | 20% | src/pe4/graph.py; cuatro nodos requeridos, corte explícito con MAX_PASOS configurable 1–30. Grafo exportado en evidencias/pe4/grafo.mmd. |
-| Estado persistente | 15% | AsyncSqliteSaver: nueva conexión y grafo reconstruido recuperan pedir_aprobacion con el mismo thread_id en demo.py. |
+| Estado persistente | 15% | MemorySaver probado literalmente en test_pe4.py; AsyncSqliteSaver recupera la pausa mediante otra conexión en demo.py. ADR justifica ambas opciones. |
 | Aprobación humana | 30% | Interrupt muestra herramienta y parámetros. Casos aprobado/rechazado y pausa sin escritura. Ledger privado ligado a parámetros; decisiones inmutables e idempotentes. Supervisor simulado. |
 | Servidor MCP | 20% | SDK MCP stdio real, dos tools tipadas, tools/list y tools/call; JSON con schemas, resultados y denegación de bypass directo en conversaciones.json. |
-| Conversaciones, trazas y decisiones | 15% | Cinco escenarios deterministas; tres adicionales con LLM real; tres prompts reales de revisión, error de código corregido y decisiones en README_PE4.md. |
+| Conversaciones, trazas y decisiones | 15% | Cinco escenarios deterministas con diálogo completo; tres básicos y dos adaptativos con LLM real; tres prompts reales de revisión, error de código corregido y decisiones en README_PE4.md. |
 
 ## Evidencia de ejecución
 - CI #7 aprobada en 545bc4f: https://github.com/mstempler/fde-microcreditos11/actions/runs/50312557472
-- Windows local: nueve pruebas de seguridad aprobadas.
+- Windows local: nueve pruebas de seguridad y una de MemorySaver aprobadas.
 - LLM real 18/12/2026: lectura, escritura aprobada y rechazo, con 2/2/1 llamadas.
   evidencias/pe4/llm_real.json registra response IDs, modelo, usage y traza del grafo.
   Solo casos ficticios. No es una simulación del proveedor.
@@ -26,12 +26,14 @@ tokenizers==0.22.1 al instalar dependencias. No se omite ninguna prueba.
 
 ## Recomendación
 GO técnico para revisión interna de PE4 una vez que la CI del commit final quede
-aprobada. Cobertura documental de los cinco bloques: 100% de los requisitos
-enumerados; no equivale a nota garantizada del docente.
+aprobada. Los cinco bloques tienen evidencia enlazada; no equivale a nota garantizada del docente.
 No se realiza entrega académica, merge ni exportación PDF sin autorización.
 
 ## Límites
 Prototipo local con datos ficticios y decisiones humanas simuladas.
 No hay identidad de red verificada ni auditoría inviolable.
 PE5 requiere autenticación, ACL por caso, concurrencia optimista y adaptador legacy.
-Las tres sesiones LLM son pruebas funcionales, no una medición estadística.
+Las sesiones LLM son pruebas funcionales, no una medición estadística.
+El caso adaptativo usa recuperación PE3 real en CI y LLM/MCP locales. Cada
+consulta remota queda correlacionada con su resultado y run_id de procedencia.
+Ver ADR-PE4-PERSISTENCIA.md y PE4-ALCANCE-ENTERPRISE.md para límites explícitos.

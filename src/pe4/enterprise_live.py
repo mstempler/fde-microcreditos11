@@ -15,7 +15,10 @@ from .planner import Planificador
 async def main():
     root=Path(__file__).resolve().parents[2]
     load_dotenv(root/".env")
-    planner=Planificador()
+    from .egress import install,ProviderClient
+    install()
+    from openai import OpenAI
+    planner=Planificador(client=OpenAI(http_client=ProviderClient(),max_retries=0,timeout=20))
     with tempfile.TemporaryDirectory() as tmp:
         plain,password,session,review,*_=setup(tmp)
         b=EnterpriseBackend(plain.path,session,"real-llm-injection",[])

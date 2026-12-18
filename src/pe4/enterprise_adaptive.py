@@ -21,10 +21,13 @@ QUERY = ("El caso ficticio MC-001 tiene informacion contradictoria sobre permiso
 async def main(remote=False):
     root = Path(__file__).resolve().parents[2]
     load_dotenv(root / ".env")
-    planner = Planificador()
+    from .egress import install,ProviderClient
+    install()
+    from openai import OpenAI
+    planner = Planificador(client=OpenAI(http_client=ProviderClient(),max_retries=0,timeout=20))
     if remote:
         from src.pe4.rag_remote import RagRemoto
-        buscar = RagRemoto(root/".runtime"/"enterprise_rag_bridge")
+        buscar = RagRemoto(root/".runtime"/"enterprise_rag_bridge",timeout=900)
     else:
         from src.rag.busqueda import buscar
     evidence = {"consulta":QUERY,"datos":"Cuentas de prueba autenticadas; decisiones de revisión firmadas como fixture; LLM real",

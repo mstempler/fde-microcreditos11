@@ -1,4 +1,5 @@
 """Trusted local adapter. PE5 replaces this boundary, preserving contracts."""
+from contextlib import contextmanager
 import hashlib
 import json
 import sqlite3
@@ -16,8 +17,14 @@ class Backend:
             CREATE TABLE IF NOT EXISTS operaciones(id TEXT PRIMARY KEY, digest TEXT, resultado TEXT);
             CREATE TABLE IF NOT EXISTS auditoria(seq INTEGER PRIMARY KEY, evento TEXT, detalle TEXT);
             """)
+    @contextmanager
     def connect(self):
-        return sqlite3.connect(self.path, timeout=10)
+        connection = sqlite3.connect(self.path, timeout=10)
+        try:
+            with connection:
+                yield connection
+        finally:
+            connection.close()
     @staticmethod
     def digest(caso, estado):
         return hashlib.sha256(json.dumps([caso, estado]).encode()).hexdigest()

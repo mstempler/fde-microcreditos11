@@ -14,3 +14,6 @@ CI inicial #1, job 154782766356, ingesta: AttributeError en tokenizers.Tokenizer
 La dependencia transitiva tokenizers 1.0.0 rompió la API usada por ChromaDB.
 Corrección: fijar tokenizers==0.22.1 en requirements-pe4.txt.
 La confirmación del arreglo depende de la siguiente ejecución CI.
+
+## Error del código asistido, detectado en Windows
+La versión inicial usaba with sqlite3.connect() suponiendo que cerraba la conexión. Solo gestiona transacciones; no cierra el descriptor. Las 7 pruebas fallaron al limpiar archivos con WinError 32. Se reemplazó connect por contextmanager con finally: connection.close(). Prueba de regresión: la misma suite elimina la base temporal en tearDown.

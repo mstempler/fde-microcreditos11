@@ -1,0 +1,50 @@
+# PE4: agente supervisado
+Base preservada: pe3-hardening, 2ec3bd53924cb8d645e39a07156717e06010e174.
+Rama exclusiva: pe4-orquestacion-supervisada. No se modifica Playground.
+
+## Reproducir con Python 3.11
+```sh
+pip install -r requirements-pe4.txt
+python -m unittest discover -s tests -p test_pe4.py -v
+python -m src.rag.ingesta
+python -m src.pe4.demo
+```
+Salidas: evidencias/pe4/conversaciones.json y grafo.mmd.
+La demo usa MCP stdio real y un plan guionado para reproducibilidad.
+No representa una conversación con un LLM real.
+Planificador opcional: src.pe4.planner.Planificador, pasarlo como planner a crear_grafo.
+El LLM decide una herramienta por iteración en función de mensajes y observaciones.
+Las pruebas no necesitan API key. El planificador real requiere OPENAI_API_KEY.
+MAX_PASOS se configura al construir el grafo (1–30; predeterminado 6; demo 3).
+
+## Frontera de confianza
+El proceso host local es confiable y recibe la decisión humana.
+El servidor MCP expone solo leer_caso y actualizar_caso. Nunca aprobar.
+La aprobación se vincula a operación y hash de parámetros en un ledger privado.
+No hay autenticación de usuarios de red: el actor supervisor es una identidad
+simulada del host. No exponer el host ni SQLite como servicio público.
+Un cliente MCP directo no puede escribir sin una aprobación registrada.
+La transacción SQLite guarda resultado, operación y auditoría atómicamente.
+Repetir la misma operación devuelve el resultado sin duplicar la mutación.
+Cualquier error de herramienta termina con derivación; no hay reintento ciego.
+Los checkpoints y la DB contienen datos sintéticos; ubicarlos fuera de Git.
+No reutilizar IDs de thread entre personas; el host debe resolver identidad
+y autorizar acceso al thread antes de ofrecer una interfaz multiusuario.
+
+## Decisiones y PE5
+Un agente permite elegir consultas sucesivas según evidencia y estado;
+un flujo fijo alcanza para los cinco escenarios guionados, pero no prueba
+la adaptación del LLM. La ruta dinámica necesita evaluación específica.
+Toda mutación de negocio requiere aprobación explícita; leer políticas no.
+Se permiten seis decisiones como presupuesto inicial para consultar política,
+leer caso, contrastar evidencia, proponer cambio y cerrar con margen.
+El límite es una cota técnica, no una cifra optimizada empíricamente.
+SQLite durable permite reanudación por thread_id; MemorySaver puede inyectarse
+para un demo efímero, pero pierde estado al reiniciar el proceso.
+PE5 sustituirá Backend por un adaptador legacy conservando operación idempotente,
+tipos y aprobación. Requiere identidad verificada, ACL por caso, versionado
+optimista para evitar cambios entre aprobación y ejecución y auditoría externa.
+
+## Estado
+No se ha realizado entrega académica ni exportación PDF.
+Ver docs/PE4-BITACORA.md para limitaciones probatorias.

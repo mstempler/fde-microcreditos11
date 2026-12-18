@@ -42,18 +42,37 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
             return {"fin":"herramienta_denegada"}
         if action["tool"] == "actualizar_caso":
             action["args"]["operacion"] = action["args"].get("operacion", str(uuid4()))
+        if hasattr(backend,"validar_accion"):
+            try:
+                action=backend.validar_accion(action,s)
+            except PermissionError as exc:
+                backend.audit("policy_denied",{"type":type(exc).__name__})
+                return {"fin":"herramienta_denegada","traza":[{"nodo":"decidir","decision":"policy_denied"}]}
         return {"accion":action, "pasos":pasos+1, "pendiente_aprobacion":action["tool"]=="actualizar_caso",
                 "traza":[{"nodo":"decidir","tool":action["tool"],"pasos":pasos+1,"motivo":action.get("motivo","Escenario reproducible")}]}
     def pedir_aprobacion(s):
         a = s["accion"]
-        decision = interrupt({"accion":a["tool"], "parametros":a["args"], "aprobador":"supervisor"})
-        valid = isinstance(decision, dict) and decision.get("actor")=="supervisor" and type(decision.get("aprobar")) is bool
-        approved = valid and decision["aprobar"] is True
+        payload={"accion":a["tool"],"parametros":a["args"],"aprobador":"supervisor"}
+        if hasattr(backend,"aprobar_firmada"):
+            payload.update(solicitante=backend.auth.verify(backend.session,"session")["sub"],thread_id=backend.thread_id,autenticacion_requerida=True)
+        decision = interrupt(payload)
         p = a["args"]
-        backend.aprobar(p["operacion"], p["caso"], p["estado"], "supervisor", bool(approved))
+        if hasattr(backend,"aprobar_firmada"):
+            try:
+                review=backend.aprobar_firmada(p,decision)
+                approved=review["approved"]
+                visible_decision={"actor":review["actor"],"aprobar":approved,"autenticada":True}
+            except PermissionError:
+                approved=False
+                visible_decision={"aprobar":False,"autenticada":False}
+        else:
+            valid = isinstance(decision, dict) and decision.get("actor")=="supervisor" and type(decision.get("aprobar")) is bool
+            approved = valid and decision["aprobar"] is True
+            backend.aprobar(p["operacion"], p["caso"], p["estado"], "supervisor", bool(approved))
+            visible_decision=decision
         return {"mensajes":[
                     {"role":"assistant","content":"Solicito aprobación: " + json.dumps({"accion":a["tool"],"parametros":p},ensure_ascii=False)},
-                    {"role":"user","content":json.dumps(decision,ensure_ascii=False),"origen":"decision_de_reanudacion"}],
+                    {"role":"user","content":json.dumps(visible_decision,ensure_ascii=False),"origen":"decision_de_reanudacion"}],
                 "pendiente_aprobacion":False, "fin":"" if approved else "rechazado",
                 "traza":[{"nodo":"pedir_aprobacion","aprobada":approved}]}
     async def ejecutar_herramienta(s):

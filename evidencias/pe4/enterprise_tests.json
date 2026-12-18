@@ -1,0 +1,148 @@
+{
+  "utc": "2026-12-18T18:11:49.058651+00:00",
+  "tests_run": 35,
+  "failures": 0,
+  "errors": 0,
+  "cases": [
+    {
+      "test": "test_pe4.PersistenciaMemorySaver.test_pausa_y_rechazo_con_mismo_thread",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_actor_no_autorizado",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_aprobacion_repetida_es_idempotente",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_booleano_estricto",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_decision_previa_no_se_sobrescribe",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_escritura_sin_aprobacion",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_idempotencia",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_inyeccion_sql",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_parametros_alterados",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4.Seguridad.test_rechazo",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_egress.EgressControls.test_external_socket_blocked_before_dns",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_egress.EgressControls.test_http_destination_allowlist",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_approval_bound_to_params",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_audit_tamper_detected",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_audit_truncation_detected",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_authenticated_positive",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_backup_restore",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_bad_signature",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_contract_roundtrip_and_version",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_cross_id_business_dedup",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_expired_assertion",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_injected_write_outside_scope",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_legacy_migration_preserves_data",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_missing_and_forged_approval",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_noop_does_not_increment",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_optimistic_concurrency",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_rag_role_cannot_escalate",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_rejection_immutable",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_same_operation_replay",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_second_legacy_adapter_contract",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_signed_audit_metadata",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_tenant_case_isolation",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_thread_ownership",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_wrong_password",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_enterprise.EnterpriseControls.test_wrong_role_cannot_sign",
+      "status": "passed"
+    }
+  ]
+}

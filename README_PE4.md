@@ -94,3 +94,13 @@ El transporte remoto es una alternativa de demostración, no un servicio
 de producción. El modo local mantiene el RAG PE3 sin cambios.
 Persistencia: docs/ADR-PE4-PERSISTENCIA.md.
 Alcance enterprise: docs/PE4-ALCANCE-ENTERPRISE.md.
+
+## Perfil enterprise autenticado
+Usar src.pe4.enterprise_backend y enterprise_client para identidad, ACL,
+aprobación firmada, concurrencia y auditoría. El perfil académico anterior
+permanece como demostración reproducible de la rúbrica.
+Ejecutar python -m src.pe4.validate_enterprise para las 35 pruebas completas.
+Resultados, runbook y alcance: docs/PE4-MATRIZ.md, docs/PE4-RUNBOOK.md y
+docs/PE4-ALCANCE-ENTERPRISE.md. Esos documentos actualizan los límites de
+los apartados históricos de este README. La ejecución adaptativa enterprise
+adicional está bloqueada por auto-review y no se cuenta como completada.

@@ -1,39 +1,50 @@
 # Matriz de cumplimiento PE4
-Base preservada: pe3-hardening, 2ec3bd53924cb8d645e39a07156717e06010e174.
-Rama: pe4-orquestacion-supervisada. PR #3 en borrador, sin fusionar.
-Código y entregables PE1–PE3, ramas originales y Playground preservados.
-Solo se ajusta en la rama PE4 el workflow heredado de regresión PE3: se fija
-tokenizers==0.22.1 al instalar dependencias. No se omite ninguna prueba.
+Rama exclusiva pe4-orquestacion-supervisada. PR #3 en borrador.
+Base PE3 preservada: 2ec3bd53924cb8d645e39a07156717e06010e174.
+El ajuste tokenizers del workflow heredado existe solo en la rama PE4.
 
-| Criterio oficial | Peso | Evidencia verificable |
+| Rúbrica | Peso | Evidencia |
 |---|---:|---|
-| Grafo y bucle limitado | 20% | src/pe4/graph.py; cuatro nodos requeridos, corte explícito con MAX_PASOS configurable 1–30. Grafo exportado en evidencias/pe4/grafo.mmd. |
-| Estado persistente | 15% | MemorySaver probado literalmente en test_pe4.py; AsyncSqliteSaver recupera la pausa mediante otra conexión en demo.py. ADR justifica ambas opciones. |
-| Aprobación humana | 30% | Interrupt muestra herramienta y parámetros. Casos aprobado/rechazado y pausa sin escritura. Ledger privado ligado a parámetros; decisiones inmutables e idempotentes. Supervisor simulado. |
-| Servidor MCP | 20% | SDK MCP stdio real, dos tools tipadas, tools/list y tools/call; JSON con schemas, resultados y denegación de bypass directo en conversaciones.json. |
-| Conversaciones, trazas y decisiones | 15% | Cinco escenarios deterministas con diálogo completo; tres básicos y dos adaptativos con LLM real; tres prompts reales de revisión, error de código corregido y decisiones en README_PE4.md. |
+| Grafo y bucle limitado | 20% | graph.py: decidir, ejecutar_herramienta, pedir_aprobacion, responder; máximo configurable 1–30; corte explícito; grafo.mmd |
+| Persistencia | 15% | MemorySaver probado; SQLite durable; mismo thread_id; recuperación en cuatro procesos |
+| Aprobación humana | 30% | interrupt; aprobación y rechazo sin bypass; perfil enterprise con identidad autenticada, decisión firmada y parámetros ligados |
+| MCP probado | 20% | SDK real stdio; tools/list, tools/call; entradas/salidas tipadas; validación y denegación de escritura directa |
+| Conversaciones y decisiones | 15% | Cinco conversaciones completas; trazas, tres prompts reales posteriores de revisión y error corregido |
 
-## Evidencia de ejecución
-- CI #7 aprobada en 545bc4f: https://github.com/mstempler/fde-microcreditos11/actions/runs/50312557472
-- Windows local: nueve pruebas de seguridad y una de MemorySaver aprobadas.
-- LLM real 18/12/2026: lectura, escritura aprobada y rechazo, con 2/2/1 llamadas.
-  evidencias/pe4/llm_real.json registra response IDs, modelo, usage y traza del grafo.
-  Solo casos ficticios. No es una simulación del proveedor.
-- Tres prompts reales de revisión de código: bitacora_prompts_reales.json.
-  Son posteriores a la primera implementación y las respuestas son acotadas.
-- Google Docs informó tres páginas en Word Count, sin exportar PDF.
-- Última CI y commit: consultar PR #3 para la revisión final.
+## Evidencias obligatorias
+| Requisito | Archivo o referencia |
+|---|---|
+| Dos consultas sin escritura | conversaciones.json, dos primeros escenarios |
+| Escritura aprobada | conversaciones.json y enterprise.json |
+| Escritura rechazada sin ejecución | conversaciones.json y enterprise.json |
+| Límite alcanzado | conversaciones.json, quinto escenario |
+| Reanudación mismo thread_id | conversaciones.json; recuperacion_enterprise.json |
+| Tres prompts reales | bitacora_prompts_reales.json; PE4-BITACORA.md |
+| Error real corregido | PE4-BITACORA.md, cierre SQLite/WinError 32 |
+| Necesidad del agente | README_PE4.md, decisión adaptativa; adaptativo_real.json |
+| Criterio de aprobación | Toda mutación de negocio, independiente del modelo |
+| Justificación del límite | Seis decisiones para consulta, contraste y cierre; cota técnica |
+| Capturas complementarias | screenshots/ci-enterprise-35.png; JSON como fuente primaria |
+
+## Valor adicional enterprise
+Identidad, ACL por caso/thread, aprobación firmada, auditoría UTC encadenada,
+deduplicación, concurrencia optimista, inyección, respaldo/restauración,
+migración y segundo adaptador legacy tienen pruebas concretas.
+Ver PE4-ALCANCE-ENTERPRISE.md y PE4-RUNBOOK.md.
+
+## Resultado comprobado
+Commit de código: 208b1c7b30ac9730e423cd5abe414459f77b7ce1.
+35/35 pruebas pasan en Windows y CI.
+PE4 push: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356984963
+PE4 PR: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356993021
+Regresión PE3: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356992994
+Las decisiones de demos son fixtures; no se atribuyen a un humano real.
+LLM básico/adaptativo y prueba de inyección tienen evidencia separada.
+La repetición adaptativa enterprise adicional fue bloqueada por auto-review
+y no se incluye como ejecución completada.
 
 ## Recomendación
-GO técnico para revisión interna de PE4 una vez que la CI del commit final quede
-aprobada. Los cinco bloques tienen evidencia enlazada; no equivale a nota garantizada del docente.
-No se realiza entrega académica, merge ni exportación PDF sin autorización.
-
-## Límites
-Prototipo local con datos ficticios y decisiones humanas simuladas.
-No hay identidad de red verificada ni auditoría inviolable.
-PE5 requiere autenticación, ACL por caso, concurrencia optimista y adaptador legacy.
-Las sesiones LLM son pruebas funcionales, no una medición estadística.
-El caso adaptativo usa recuperación PE3 real en CI y LLM/MCP locales. Cada
-consulta remota queda correlacionada con su resultado y run_id de procedencia.
-Ver ADR-PE4-PERSISTENCIA.md y PE4-ALCANCE-ENTERPRISE.md para límites explícitos.
+GO para revisión interna de los requisitos académicos con las evidencias
+anteriores; no es una calificación garantizada. NO-GO para declarar terminada
+la validación enterprise integral con LLM mientras su ejecución adicional
+permanezca bloqueada. No se entrega, fusiona ni genera PDF.

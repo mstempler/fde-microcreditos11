@@ -35,3 +35,12 @@ sin duplicarla y rechaza cambios de decisión o parámetros. Dos pruebas cubren
 repetición y rechazo inmutable. No se atribuye este hallazgo al modelo.
 
 Ejecución local con SDK real: el proxy SOCKS del entorno requirió socksio, dependencia opcional de transporte. Se añadió a requirements-pe4.txt; no se alteró el proxy ni se desactivó TLS.
+
+## Endurecimiento enterprise, 18 diciembre 2026
+Se agregaron identidad autenticada de prueba, ACL, aprobación firmada,
+control optimista, ancla de auditoría, recuperación multiproceso y adaptador.
+35 pruebas aprobadas en Windows y CI del commit 208b1c7.
+La prueba multiproceso confirmó caída exit_code=23 después de aprobar y
+reanudación/replay con una sola escritura. No es una caída inventada.
+La repetición adaptativa enterprise fue detenida por auto-review por
+telemetría no autorizada. No se contabiliza ni se intenta eludir ese bloqueo.

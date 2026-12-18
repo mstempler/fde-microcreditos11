@@ -48,5 +48,29 @@ class Seguridad(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.b.leer("MC-001'; DROP TABLE casos;--")
         self.assertEqual(self.b.leer("MC-001")["estado"],"pendiente")
+class PersistenciaMemorySaver(unittest.IsolatedAsyncioTestCase):
+    async def test_pausa_y_rechazo_con_mismo_thread(self):
+        from langgraph.checkpoint.memory import MemorySaver
+        from langgraph.types import Command
+        from src.pe4.graph import crear_grafo
+        with tempfile.TemporaryDirectory() as tmp:
+            backend = Backend(Path(tmp)/"test.sqlite")
+            saver = MemorySaver()
+            graph = crear_grafo(saver,backend,None,buscar=lambda *a,**k: [])
+            config = {"configurable":{"thread_id":"memory-rubrica"}}
+            state = {"mensajes":[{"role":"user","content":"Proponer cierre"}],
+                     "usuario":"gestor","pasos":0,"indice":0,"pendiente_aprobacion":False,
+                     "fin":"","plan":[{"tool":"actualizar_caso","args":{"caso":"MC-001","estado":"cerrado"}}]}
+            paused = await graph.ainvoke(state,config)
+            self.assertIn("__interrupt__",paused)
+            self.assertEqual(backend.leer("MC-001")["estado"],"pendiente")
+            resumed = crear_grafo(saver,backend,None,buscar=lambda *a,**k: [])
+            result = await resumed.ainvoke(Command(resume={"actor":"supervisor","aprobar":False}),config)
+            self.assertEqual(result["fin"],"rechazado")
+            self.assertEqual(result["mensajes"][-1]["role"],"assistant")
+            self.assertEqual(len(result["mensajes"]),4)
+            self.assertIn("rechazada",result["mensajes"][-1]["content"])
+            self.assertEqual(backend.leer("MC-001")["estado"],"pendiente")
+
 if __name__=="__main__":
     unittest.main()

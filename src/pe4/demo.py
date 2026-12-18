@@ -56,7 +56,7 @@ async def main():
                             assert recovered.next == ("pedir_aprobacion",)
                             result = await resumed_graph.ainvoke(Command(resume={"actor":"supervisor","aprobar":approval}),config)
                     evidence[tid] = {"thread_id":tid,"consulta":prompt,"pausa":paused,"traza":result["traza"],
-                                     "antes":before,"despues":backend.leer("MC-001"),"fin":result["fin"]}
+                                     "antes":before,"despues":backend.leer("MC-001"),"fin":result["fin"],"mensajes":result["mensajes"],"respuesta_final":result["mensajes"][-1]["content"]}
                     if tid=="consulta_documental":
                         assert result["resultado"]["fuentes"], "RAG debe devolver evidencia"
                     if approval is True:

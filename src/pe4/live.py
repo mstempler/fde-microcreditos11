@@ -50,7 +50,7 @@ async def main():
                     assert result["fin"] in ("completo","rechazado")
                     results["escenarios"].append({"thread_id":tid,"consulta":consulta,"antes":before,
                         "pausa":pause,"despues":after,"fin":result["fin"],"traza":result["traza"],
-                        "llamadas":planner.llamadas[first_call:]})
+                        "llamadas":planner.llamadas[first_call:],"mensajes":result["mensajes"],"respuesta_final":result["mensajes"][-1]["content"]})
                     output.parent.mkdir(parents=True,exist_ok=True)
                     output.write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
                     print(json.dumps({"thread_id":tid,"fin":result["fin"],"llamadas":len(planner.llamadas)-first_call}))

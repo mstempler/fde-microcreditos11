@@ -18,6 +18,7 @@ jobs:
       - run: pip install -r requirements-pe4.txt
       - run: python -m unittest discover -s tests -p test_pe4.py -v
       - run: python -m src.rag.ingesta
+      - run: python -m src.pe4.rag_job
       - run: python -m src.pe4.demo | tee pe4-execution.log
         shell: bash
       - run: cat evidencias/pe4/grafo.mmd

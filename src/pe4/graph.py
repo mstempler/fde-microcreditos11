@@ -1,3 +1,5 @@
+import asyncio
+import json
 import operator
 from typing import Annotated, TypedDict
 from uuid import uuid4
@@ -35,7 +37,7 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
             backend.audit("planificador_error", {"tipo":type(exc).__name__})
             return {"fin":"error_planificador", "traza":[{"nodo":"decidir","error":type(exc).__name__}]}
         if action["tool"] == "responder":
-            return {"fin":"completo"}
+            return {"fin":"completo", "traza":[{"nodo":"decidir","decision":"responder","motivo":action.get("motivo","Fin del plan")}] }
         if action["tool"] not in ("buscar_documentos", "leer_caso", "actualizar_caso"):
             return {"fin":"herramienta_denegada"}
         if action["tool"] == "actualizar_caso":
@@ -49,14 +51,17 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
         approved = valid and decision["aprobar"] is True
         p = a["args"]
         backend.aprobar(p["operacion"], p["caso"], p["estado"], "supervisor", bool(approved))
-        return {"pendiente_aprobacion":False, "fin":"" if approved else "rechazado",
+        return {"mensajes":[
+                    {"role":"assistant","content":"Solicito aprobación: " + json.dumps({"accion":a["tool"],"parametros":p},ensure_ascii=False)},
+                    {"role":"user","content":json.dumps(decision,ensure_ascii=False),"origen":"decision_de_reanudacion"}],
+                "pendiente_aprobacion":False, "fin":"" if approved else "rechazado",
                 "traza":[{"nodo":"pedir_aprobacion","aprobada":approved}]}
     async def ejecutar_herramienta(s):
         from src.pe4.client import llamar
         a = s["accion"]
         try:
             if a["tool"] == "buscar_documentos":
-                result = {"fuentes":buscar(a["args"]["consulta"], s["usuario"], k=3)}
+                result = {"fuentes":await asyncio.to_thread(buscar,a["args"]["consulta"], s["usuario"], k=3)}
             else:
                 result = await llamar(session, a["tool"], a["args"])
         except Exception as exc:
@@ -67,7 +72,34 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
                 "traza":[{"nodo":"ejecutar_herramienta","tool":a["tool"],"resultado":result}]}
     def responder(s):
         fin = s.get("fin") or "completo"
-        return {"mensajes":[{"role":"assistant","content": "Derivación humana: límite de pasos." if fin=="limite" else (fin + ": " + str(s.get("resultado", {})))}],
+        if fin == "limite":
+            text = f"Derivación humana: se alcanzó el límite de {s['pasos']} pasos."
+        elif fin == "rechazado":
+            text = "La propuesta fue rechazada. No se ejecutó la escritura solicitada."
+        elif fin != "completo":
+            text = "No se completó la solicitud; requiere revisión humana. Motivo: " + fin
+        else:
+            parts = []
+            for event in s.get("traza", []):
+                if event.get("nodo") != "ejecutar_herramienta" or "resultado" not in event:
+                    continue
+                result = event["resultado"]
+                if event.get("tool") == "buscar_documentos":
+                    for source in result.get("fuentes", []):
+                        parts.append(f"[{source['documento']}/{source['seccion']}] {source['texto']}")
+                else:
+                    data = result.get("structuredContent")
+                    if not data:
+                        chunks = [c.get("text","") for c in result.get("content",[]) if c.get("type")=="text"]
+                        try:
+                            data = json.loads("".join(chunks))
+                        except (ValueError, TypeError):
+                            data = None
+                    if isinstance(data, dict) and "caso" in data and "estado" in data:
+                        verb = "Actualización aprobada y ejecutada" if event["tool"]=="actualizar_caso" else "Estado consultado"
+                        parts.append(f"{verb}: caso {data['caso']}, estado {data['estado']}.")
+            text = "\n".join(parts) if parts else "La solicitud terminó sin ejecutar herramientas."
+        return {"mensajes":[{"role":"assistant","content":text}],
                 "traza":[{"nodo":"responder","fin":fin}]}
     g = StateGraph(Estado)
     for name, node in [("decidir",decidir),("pedir_aprobacion",pedir_aprobacion),("ejecutar_herramienta",ejecutar_herramienta),("responder",responder)]:

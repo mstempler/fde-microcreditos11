@@ -18,6 +18,12 @@ async def main():
         backend = Backend(db)
         evidence = {}
         async with cliente(db) as session:
+            # Direct protocol bypass attempts must fail even outside the graph.
+            denied = await session.call_tool("actualizar_caso", {"operacion":"sin-aprobacion","caso":"MC-001","estado":"cerrado"})
+            assert denied.isError
+            malformed = await session.call_tool("actualizar_caso", {"operacion":"x","caso":"MC-001","estado":"inventado"})
+            assert malformed.isError
+            evidence["adversarial_mcp"] = {"sin_aprobacion":denied.model_dump(mode="json"),"estado_invalido":malformed.model_dump(mode="json")}
             evidence["mcp"] = {"tools/list":(await session.list_tools()).model_dump(mode="json"),
                                "tools/call":await llamar(session,"leer_caso",{"caso":"MC-001"})}
             async with AsyncSqliteSaver.from_conn_string(cp) as saver:
@@ -29,10 +35,12 @@ async def main():
                     ("escritura_aprobada",[{"tool":"actualizar_caso","args":{"caso":"MC-001","estado":"en_revision"}}],True),
                     ("escritura_rechazada",[{"tool":"actualizar_caso","args":{"caso":"MC-001","estado":"cerrado"}}],False),
                     ("limite",[{"tool":"leer_caso","args":{"caso":"MC-001"}}]*4,None)]
-                for tid,plan,approval in cases:
+                prompts = ["¿Qué prioridad corresponde a una mora?", "Consultá el caso MC-001.",
+                           "Pasá MC-001 a en_revision.", "Cerrá MC-001.", "Consultá cuatro veces MC-001."]
+                for (tid,plan,approval), prompt in zip(cases, prompts):
                     config = {"configurable":{"thread_id":tid}}
                     before = backend.leer("MC-001")
-                    state = {"mensajes":[{"role":"user","content":tid}],"usuario":"gestor",
+                    state = {"mensajes":[{"role":"user","content":prompt}],"usuario":"gestor",
                              "pasos":0,"indice":0,"pendiente_aprobacion":False,"plan":plan,"fin":""}
                     result = await graph.ainvoke(state,config)
                     paused = None
@@ -42,10 +50,17 @@ async def main():
                         paused = {"thread_id":tid,"interrupt":result["__interrupt__"][0].value,
                                   "sin_escritura":True}
                         # Rebuild graph using the persisted checkpoint, same thread.
-                        resumed_graph = crear_grafo(saver,backend,session,max_pasos=3)
-                        result = await resumed_graph.ainvoke(Command(resume={"actor":"supervisor","aprobar":approval}),config)
-                    evidence[tid] = {"thread_id":tid,"pausa":paused,"traza":result["traza"],
+                        async with AsyncSqliteSaver.from_conn_string(cp) as new_saver:
+                            resumed_graph = crear_grafo(new_saver,backend,session,max_pasos=3)
+                            recovered = await resumed_graph.aget_state(config)
+                            assert recovered.next == ("pedir_aprobacion",)
+                            result = await resumed_graph.ainvoke(Command(resume={"actor":"supervisor","aprobar":approval}),config)
+                    evidence[tid] = {"thread_id":tid,"consulta":prompt,"pausa":paused,"traza":result["traza"],
                                      "antes":before,"despues":backend.leer("MC-001"),"fin":result["fin"]}
+                    if tid=="consulta_documental":
+                        assert result["resultado"]["fuentes"], "RAG debe devolver evidencia"
+                    if approval is True:
+                        assert backend.leer("MC-001")["estado"]=="en_revision"
                     if approval is False:
                         assert backend.leer("MC-001") == before
                     if tid=="limite":

@@ -17,3 +17,5 @@ La confirmación del arreglo depende de la siguiente ejecución CI.
 
 ## Error del código asistido, detectado en Windows
 La versión inicial usaba with sqlite3.connect() suponiendo que cerraba la conexión. Solo gestiona transacciones; no cierra el descriptor. Las 7 pruebas fallaron al limpiar archivos con WinError 32. Se reemplazó connect por contextmanager con finally: connection.close(). Prueba de regresión: la misma suite elimina la base temporal en tearDown.
+
+El arreglo tokenizers fue confirmado por CI #2 (50189760381): instalación, ingesta, siete pruebas y demo MCP completadas. El fix Windows y nuevas verificaciones se validan en CI posterior.

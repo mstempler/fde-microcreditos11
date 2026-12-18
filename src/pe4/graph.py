@@ -29,7 +29,11 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
             return {"fin": "limite", "traza": [{"nodo":"decidir","decision":"limite","pasos":pasos}]}
         if planner is None and i >= len(s.get("plan", [])):
             return {"fin":"completo"}
-        action = planner(s) if planner else dict(s["plan"][i])
+        try:
+            action = planner(s) if planner else dict(s["plan"][i])
+        except Exception as exc:
+            backend.audit("planificador_error", {"tipo":type(exc).__name__})
+            return {"fin":"error_planificador"}
         if action["tool"] == "responder":
             return {"fin":"completo"}
         if action["tool"] not in ("buscar_documentos", "leer_caso", "actualizar_caso"):
@@ -63,7 +67,7 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planne
                 "traza":[{"nodo":"ejecutar_herramienta","tool":a["tool"],"resultado":result}]}
     def responder(s):
         fin = s.get("fin") or "completo"
-        return {"mensajes":[{"role":"assistant","content": "Derivación humana: límite de pasos." if fin=="limite" else fin}],
+        return {"mensajes":[{"role":"assistant","content": "Derivación humana: límite de pasos." if fin=="limite" else (fin + ": " + str(s.get("resultado", {})))}],
                 "traza":[{"nodo":"responder","fin":fin}]}
     g = StateGraph(Estado)
     for name, node in [("decidir",decidir),("pedir_aprobacion",pedir_aprobacion),("ejecutar_herramienta",ejecutar_herramienta),("responder",responder)]:

@@ -32,6 +32,18 @@ class Seguridad(unittest.TestCase):
     def test_booleano_estricto(self):
         with self.assertRaises(PermissionError):
             self.b.aprobar("x","MC-001","cerrado","supervisor","false")
+    def test_aprobacion_repetida_es_idempotente(self):
+        for _ in range(2):
+            self.b.aprobar("x","MC-001","cerrado","supervisor",True)
+        self.b.escribir("x","MC-001","cerrado")
+        with self.b.connect() as c:
+            self.assertEqual(c.execute("SELECT count(*) FROM aprobaciones").fetchone()[0],1)
+    def test_decision_previa_no_se_sobrescribe(self):
+        self.b.aprobar("x","MC-001","cerrado","supervisor",False)
+        with self.assertRaises(PermissionError):
+            self.b.aprobar("x","MC-001","cerrado","supervisor",True)
+        with self.assertRaises(PermissionError):
+            self.b.escribir("x","MC-001","cerrado")
     def test_inyeccion_sql(self):
         with self.assertRaises(ValueError):
             self.b.leer("MC-001'; DROP TABLE casos;--")

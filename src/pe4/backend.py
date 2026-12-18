@@ -41,8 +41,14 @@ class Backend:
         if actor != "supervisor" or type(decision) is not bool:
             raise PermissionError("Decisión humana inválida")
         with self.connect() as c:
-            c.execute("INSERT INTO aprobaciones VALUES(?,?,?,?)",
-                      (op, self.digest(caso, estado), actor, int(decision)))
+            c.execute("BEGIN IMMEDIATE")
+            expected = (self.digest(caso, estado), actor, int(decision))
+            existing = c.execute("SELECT digest,actor,decision FROM aprobaciones WHERE id=?", (op,)).fetchone()
+            if existing is not None:
+                if existing != expected:
+                    raise PermissionError("Aprobación ya registrada con otra decisión o parámetros")
+                return
+            c.execute("INSERT INTO aprobaciones VALUES(?,?,?,?)", (op, *expected))
         self.audit("decision", {"operacion": op, "actor": actor, "aprobada": decision})
     def escribir(self, op, caso, estado):
         digest = self.digest(caso, estado)

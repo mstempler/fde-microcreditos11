@@ -1,21 +1,35 @@
-# Bitácora verificable de implementación
-Fecha local: 17 diciembre 2026. Trabajo asistido en este chat.
+# Bitácora del asistente de código
+## 17 diciembre 2026
+La implementación original partió de la especificación integral del usuario.
+No se atribuyen tres prompts retrospectivos a esa fase.
 
-## Prompts de trabajo usados por el asistente al componer el código
-Estos son objetivos internos de implementación, no mensajes adicionales atribuidos al usuario.
-1. Construir un servidor MCP stdio con lectura tipada y escritura protegida por una aprobación vinculada a parámetros.
-2. Integrar el cliente MCP real al grafo LangGraph con interrupt y checkpointer SQLite, preservando el RAG PE3.
-3. Producir cinco escenarios reproducibles y pruebas adversariales de rechazo, alteración de parámetros e idempotencia.
+## 18 diciembre 2026: tres prompts reales de revisión
+Archivo íntegro: evidencias/pe4/bitacora_prompts_reales.json.
+Contiene texto enviado, respuesta real, response ID, modelo y tokens de usage.
+Se enviaron únicamente requisitos ficticios, sin archivos ni secretos.
+Los prompts se ejecutaron después de la implementación inicial y se usan como
+revisión complementaria; no se atribuye su autoría al usuario.
+1. Revisión de servidor MCP tipado, aprobación externa y contrato PE5.
+2. Revisión de SQLite, cierre, transacciones e idempotencia.
+3. Diseño de pruebas adversariales: acceso directo, esquema inválido y replay.
+Las respuestas tienen presupuesto de 700 tokens: son sugerencias acotadas,
+no código adoptado automáticamente ni evidencia de pruebas del proveedor.
+Se rechazó el ejemplo que confunde stdio JSON artesanal con el protocolo MCP
+y el ejemplo que confía en una bandera de aprobación enviada por el cliente.
+El servidor usa el SDK MCP real y un ledger privado fuera de las herramientas.
 
-Limitación documental: el único prompt del usuario es la especificación integral PE4. Los tres textos anteriores describen etapas de trabajo; no constituyen tres prompts independientes enviados por el usuario a una herramienta de código. No se presentan como evidencia académica completa de ese requisito.
+## Error real detectado y corregido
+Código asistido original: with sqlite3.connect() se interpretó como cierre de
+conexión. En Windows las siete pruebas fallaron al eliminar la DB con WinError 32.
+Corrección: contextmanager con finally: connection.close().
+La misma suite pasó 7/7; con las dos nuevas regresiones pasa 9/9 en Windows.
 
-## Error real detectado
-CI inicial #1, job 154782766356, ingesta: AttributeError en tokenizers.Tokenizer.enable_truncation.
-La dependencia transitiva tokenizers 1.0.0 rompió la API usada por ChromaDB.
-Corrección: fijar tokenizers==0.22.1 en requirements-pe4.txt.
-La confirmación del arreglo depende de la siguiente ejecución CI.
+CI #1 (50189471010): ingesta falló con AttributeError:
+tokenizers.Tokenizer.enable_truncation, usando tokenizers 1.0.0.
+Se fijó tokenizers==0.22.1. CI #2 y siguientes completaron ingesta y demo.
 
-## Error del código asistido, detectado en Windows
-La versión inicial usaba with sqlite3.connect() suponiendo que cerraba la conexión. Solo gestiona transacciones; no cierra el descriptor. Las 7 pruebas fallaron al limpiar archivos con WinError 32. Se reemplazó connect por contextmanager con finally: connection.close(). Prueba de regresión: la misma suite elimina la base temporal en tearDown.
-
-El arreglo tokenizers fue confirmado por CI #2 (50189760381): instalación, ingesta, siete pruebas y demo MCP completadas. El fix Windows y nuevas verificaciones se validan en CI posterior.
+## Mejora aplicada durante la revisión
+Un reinicio entre registrar aprobación y guardar checkpoint podía repetir el
+INSERT y fallar. Backend.aprobar ahora acepta exactamente la misma decisión
+sin duplicarla y rechaza cambios de decisión o parámetros. Dos pruebas cubren
+repetición y rechazo inmutable. No se atribuye este hallazgo al modelo.

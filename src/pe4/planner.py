@@ -14,6 +14,7 @@ class Planificador:
     def __init__(self, model="gpt-4.1-mini", client=None):
         self.client = client or OpenAI(timeout=20,max_retries=0)
         self.model = model
+        self.llamadas = []
     def __call__(self, state):
         response = self.client.responses.parse(
             model=self.model, store=False, text_format=Decision,
@@ -23,6 +24,8 @@ class Planificador:
                           "buscar_documentos consulta políticas; leer_caso lee datos sintéticos; "
                           "actualizar_caso propone un cambio para revisión humana."),
             input=json.dumps({"mensajes":state["mensajes"],"observaciones":state.get("traza",[])},ensure_ascii=False))
+        self.llamadas.append({"id": response.id, "modelo": response.model,
+                              "usage": response.usage.model_dump(mode="json") if response.usage else None})
         decision = response.output_parsed
         if decision is None:
             raise ValueError("Decisión ausente")

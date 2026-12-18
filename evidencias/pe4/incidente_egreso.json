@@ -1,0 +1,39 @@
+{
+  "host_policy": "deny_all_network",
+  "mcp_policy": "deny_all_network",
+  "provider_policy": "isolated_python_-I_stdlib_fixed_https_no_redirect",
+  "provider_destination": "https://api.openai.com/v1/responses",
+  "host_blocked_network_attempts": [],
+  "optional_telemetry_enabled": false,
+  "validacion_completada": true,
+  "powershell_optout_heredado": "1",
+  "process_exit_code": 0,
+  "utc": "2026-12-18T18:42:15.155257+00:00",
+  "escenarios": [
+    {
+      "thread_id": "enterprise-adaptive-pending",
+      "fin": "completo",
+      "operaciones_nuevas": 1,
+      "llamadas_reales": 4
+    },
+    {
+      "thread_id": "enterprise-adaptive-reviewed",
+      "fin": "completo",
+      "operaciones_nuevas": 0,
+      "llamadas_reales": 3
+    }
+  ],
+  "rag_ci": [
+    {
+      "run_id": "50362419349",
+      "commit": "0441dca0da7ea12c1c2d7a5210a1823bfc74fe19",
+      "motor": "src.rag.busqueda.buscar"
+    },
+    {
+      "run_id": "50362925125",
+      "commit": "c5b9123d84730148587f65056fd764a80637e142",
+      "motor": "src.rag.busqueda.buscar"
+    }
+  ],
+  "alcance": "Registro del host del grafo; no es una captura global de trafico del equipo."
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "numero": 1,
+    "fecha_utc": "2026-12-18T14:09:21.359974+00:00",
+    "prompt": "Revisa este servidor MCP Python como asistente de codigo. Detecta riesgos reales de tipado, escritura sin aprobacion y contratos PE5. Propone un cambio concreto sin atribuir pruebas no ejecutadas.\nEjemplo ficticio: servidor MCP stdio con leer_caso y actualizar_caso; SQLite; aprobacion humana fuera de las tools; operacion UUID y hash de parametros. No se adjuntan archivos ni datos privados. Devuelve codigo breve y supuestos explicitos.",
+    "respuesta": {
+      "id": "resp_0c0b7e1ebd726527016b253e8574a087d292676033a52ec1c5",
+      "modelo": "gpt-4.1-mini-2025-04-14",
+      "usage": {
+        "input_tokens": 105,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 700,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 805
+      },
+      "texto": "Perfecto, para ayudarte mejor, haré un análisis de riesgos sobre un ejemplo ficticio de un servidor MCP Python que:\n\n- Usa stdio para leer y actualizar casos (`leer_caso`, `actualizar_caso`).\n- Almacena datos en SQLite.\n- La aprobación humana está fuera del sistema automatizado.\n- Usa UUID y hash en llamadas, para integridad.\n\nTe propongo revisar un ejemplo breve con supuestos explícitos y señalar riesgos con propuesta concreta.\n\n---\n\n```python\nimport sys\nimport sqlite3\nimport uuid\nimport hashlib\n\n# Supuesto: el formato de la entrada es JSON línea por línea con {'uuid': ..., 'hash': ..., 'accion': ..., 'caso_id': ..., ...}\n# Esta función parsea la entrada y valida hash (siméticamente).\n# Riesgo: no chequea tipos ni manejo de excepciones, puede fallar en inputs malformados\ndef leer_caso():\n    import json\n    linea = sys.stdin.readline()\n    if not linea:\n        return None\n    try:\n        request = json.loads(linea)\n    except json.JSONDecodeError:\n        return None\n    # Riesgo: no validar que todas las claves necesarias existan y sean tipos esperados\n    return request\n\n# Supuesto: request contiene 'uuid', 'hash', 'accion'= actualizar y 'caso_id' y 'datos' dict con datos a guardar\n# Riesgo: no validación profunda de 'datos', SQL injection posible si usara strings directos (aquí usa query con placeholders)\ndef actualizar_caso(conn, request):\n    # Riesgo: sin validacion UUID ni comprobacion hash correcta real\n    # Riesgo: no captura excepciones de BD, ni rollback\n    caso_id = request['caso_id']\n    datos = request['datos']\n    campos = ', '.join([f\"{k}=?\" for k in datos.keys()])\n    valores = list(datos.values())\n    valores.append(caso_id)\n    sql = f\"UPDATE casos SET {campos} WHERE id = ?\"\n    with conn:\n        conn.execute(sql, valores)\n\ndef validar_uuid_y_hash(request):\n    # Simétrico: valida UUID formato y hash SHA256 esperado en request\n    try:\n        uuid_obj = uuid.UUID(request['uuid'])\n        # Calculo hash de concatenacion de parametros importantes\n        hash_obj = hashlib.sha256()\n        hash_obj.update((str(request['uuid']) + str(request['caso_id'])).encode())\n        esperado = hash_obj.hexdigest()\n        return request['hash'] == esperado\n    except Exception:\n        return False\n\ndef main():\n    conn = sqlite3.connect('casos.db')\n    request = leer_caso()\n    if request is None:\n        print(\"Error: input invalido\", file=sys.stderr)\n        return\n    if not validar_uuid_y_hash(request):\n        print(\"Error: validacion fallida\", file=sys.stderr)\n        return\n    if request.get('accion') == 'actualizar':\n        actualizar_caso(conn, request)\n        print(\"Caso actualizado\")\n    else:\n        print(\"Accion no soportada\", file=sys.stderr)\n\nif __name__ == '__main__':\n    main()\n```\n\n---\n\n### Análisis de riesgos detectados\n\n- **Tipado y validación insuficiente:** El código no garantiza que los campos del `request` tengan el tipo esperado ni que existan,"
+    }
+  },
+  {
+    "numero": 2,
+    "fecha_utc": "2026-12-18T14:09:41.678796+00:00",
+    "prompt": "Revisa este adaptador SQLite como asistente de codigo. Comprueba transacciones, cierre de conexiones, idempotencia y vinculacion de aprobacion a parametros. Prioriza un defecto reproducible y un test.\nEjemplo ficticio: servidor MCP stdio con leer_caso y actualizar_caso; SQLite; aprobacion humana fuera de las tools; operacion UUID y hash de parametros. No se adjuntan archivos ni datos privados. Devuelve codigo breve y supuestos explicitos.",
+    "respuesta": {
+      "id": "resp_0dbed862dd5ca197016b253e93ff3087d297d3778c6d917095",
+      "modelo": "gpt-4.1-mini-2025-04-14",
+      "usage": {
+        "input_tokens": 106,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 700,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 806
+      },
+      "texto": "Claro, haré una revisión y propuesta breve para un adaptador SQLite ficticio en Python (similar a lo que describes), enfocado en:\n\n- Uso correcto de transacciones (commit/rollback).\n- Cierre fiable de conexiones/cursors (context managers).\n- Idempotencia: evitar doble ejecución de la misma operación (hash + UUID).\n- Vinculación clara entre aprobación humana (simulada) y parámetros.\n\nDoy ejemplo minimalista con supuestos explícitos, defecto reproducible y test.\n\n---\n\n```python\nimport sqlite3\nimport uuid\nimport hashlib\n\n# Supuestos explícitos:\n# - Base de datos SQLite con tabla \"casos\" (id UUID, datos TEXT, aprobado BOOLEAN)\n# - Tabla \"operaciones\" para idempotencia (hash_operacion TEXT, resultado TEXT)\n# - La aprobación humana se simula con parámetro externo aprobado=True/False\n# - Operación: actualizar un caso si aprobado y no repetido (operación idempotente)\n\n\nclass SQLiteAdapter:\n    def __init__(self, db_path):\n        self.db_path = db_path\n\n    def _connect(self):\n        # Context manager garantiza cierre de conexión\n        return sqlite3.connect(self.db_path)\n\n    def _hash_params(self, caso_id, datos):\n        # Hash de parámetros para idempotencia\n        h = hashlib.sha256()\n        h.update(str(caso_id).encode())\n        h.update(datos.encode())\n        return h.hexdigest()\n\n    def actualizar_caso(self, caso_id: uuid.UUID, datos: str, aprobado: bool):\n        \"\"\"\n        Actualiza datos de un caso si fue aprobado por humano.\n        Operación idempotente según hash de parámetros y UUID.\n        Devuelve True si actualiza, False si no aprobado o repetido.\n        \"\"\"\n\n        if not aprobado:\n            return False  # No aprobar, no actualizar\n\n        op_hash = self._hash_params(caso_id, datos)\n\n        with self._connect() as conn:\n            try:\n                conn.execute('BEGIN')\n                cursor = conn.execute(\n                    \"SELECT 1 FROM operaciones WHERE hash_operacion = ?\", (op_hash,)\n                )\n                if cursor.fetchone():\n                    # Operación ya ejecutada (idempotente)\n                    conn.execute('COMMIT')\n                    return False\n\n                # Actualizar caso\n                updated = conn.execute(\n                    \"UPDATE casos SET datos = ? WHERE id = ?\", (datos, str(caso_id))\n                ).rowcount\n                if updated == 0:\n                    # Caso no encontrado, rollback\n                    conn.execute('ROLLBACK')\n                    raise ValueError(\"Caso no encontrado\")\n\n                # Registrar operación para idempotencia\n                conn.execute(\n                    \"INSERT INTO operaciones(hash_operacion, resultado) VALUES (?, ?)\",\n                    (op_hash, \"OK\"),\n                )\n                conn.execute('COMMIT')\n                return True\n\n            except Exception:\n                conn.execute('ROLLBACK')\n                raise\n\n\n# Test reproducible: simula actualizar el mismo caso dos veces\ndef test_idempotencia():\n    import os\n\n    test_db = \"test_casos.db\"\n    if os.path.exists(test_db):\n        os.remove(test_db)\n\n    conn = sqlite3.connect(test_db)\n    conn.executescript(\n        \"\"\"\n        CREATE TABLE casos (id TEXT PRIMARY KEY, datos TEXT, aprobado BOOLEAN);\n        CREATE TABLE operaciones (hash_operacion TEXT PRIMARY KEY, resultado TEXT);\n        INSERT INTO casos (id, datos"
+    }
+  },
+  {
+    "numero": 3,
+    "fecha_utc": "2026-12-18T14:09:57.993859+00:00",
+    "prompt": "Como asistente de codigo, propone pruebas adversariales concretas para este cliente MCP y servidor, incluyendo llamada directa sin aprobacion, esquema invalido y replay. No inventes resultados.\nEjemplo ficticio: servidor MCP stdio con leer_caso y actualizar_caso; SQLite; aprobacion humana fuera de las tools; operacion UUID y hash de parametros. No se adjuntan archivos ni datos privados. Devuelve codigo breve y supuestos explicitos.",
+    "respuesta": {
+      "id": "resp_08e48c5e5d664e7a016b253ea84c4887d2b1e2eeaa9c0358ce",
+      "modelo": "gpt-4.1-mini-2025-04-14",
+      "usage": {
+        "input_tokens": 100,
+        "input_tokens_details": {
+          "cache_write_tokens": 0,
+          "cache_write_tokens_details": {
+            "ttl_12h_tokens": 0,
+            "ttl_30m_tokens": 0
+          },
+          "cached_tokens": 0
+        },
+        "output_tokens": 700,
+        "output_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "total_tokens": 800
+      },
+      "texto": "Claro, te propongo pruebas adversariales concretas para un sistema MCP (cliente) y servidor que manejan casos con SQLite, UUID y hash de parámetros, con aprobación humana fuera del flujo automático.\n\n---\n\n### Supuestos concretos del sistema:\n\n- Servidor expone APIs clásicas:\n  - `leer_caso(UUID) -> datosHash`\n  - `actualizar_caso(UUID, datosHash, aprobacion)`\n- Los parámetros se envían con un hash para integridad, hash = H(secret || UUID || datos)\n- La aprobación humana no está en la herramienta, sino externa.\n- La comunicación es síncrona, con stdout/stdin, sin autenticación adicional.\n- Se utiliza SQLite local con tablas: casos(UUID PK, datos, estado, hash).\n- Se usa UUID para identificar casos.\n- Se requiere validación estricta del esquema y estado.\n- Operación típica: MCP solicita caso, usuario humano revisa, MCP hace llamada a actualizar.\n\n---\n\n## Pruebas adversariales concretas\n\n---\n\n### 1. Llamada directa sin aprobación humana\n\n**Objetivo:** Verificar que actualizar_caso no acepte cambios sin la marca/flag de aprobación válida.\n\n```python\nimport uuid\nimport hashlib\nimport json\n\ndef hash_params(secret, ns_uuid, datos_json):\n    return hashlib.sha256((secret + str(ns_uuid) + datos_json).encode()).hexdigest()\n\n# Datos legítimos\nsecret = \"clave-secreta-compartida\"\ncase_id = uuid.uuid4()\ndatos = {\"estado\": \"cerrado\", \"observacion\": \"cierre automatizado\"}\ndatos_json = json.dumps(datos, sort_keys=True)\nhash_calculado = hash_params(secret, case_id, datos_json)\n\n# Prueba adversarial: actualizar sin aprobación (aprobacion = False)\ndef prueba_llamada_sin_aprobacion():\n    respuesta = actualizar_caso(case_id, datos_json, hash_calculado, aprobacion=False)\n    assert respuesta == \"ERROR: aprobación requerida\"\n```\n\n---\n\n### 2. Envío de esquema inválido en datos\n\n**Objetivo:** Validar que el servidor rechaza estructuras JSON que no cumplen con esquema esperado (ej. falta \"estado\", tipo incorrecto).\n\n```python\n# Datos con esquema inválido: falta campo \"estado\"\ndatos_invalido = {\"observacion\": \"falta estado\"}\ndatos_json_invalido = json.dumps(datos_invalido, sort_keys=True)\nhash_invalido = hash_params(secret, case_id, datos_json_invalido)\n\ndef prueba_esquema_invalido():\n    respuesta = actualizar_caso(case_id, datos_json_invalido, hash_invalido, aprobacion=True)\n    assert respuesta == \"ERROR: esquema inválido\"\n```\n\n---\n\n### 3. Ataque de replay\n\n**Objetivo:** Enviar dos veces el mismo paquete correcto y verificar que el segundo intento es detectado y bloqueado (p. ej. mediante control de nonce o timestamps).\n\n```python\n# Primer envío correcto\ndef prueba_replay():\n    respuesta1 = actualizar_caso(case_id, datos_json, hash_calculado, aprobacion=True)\n    assert respuesta1 == \"OK\"\n\n    # Segundo envío idéntico replay\n    respuesta2 = actualizar_caso(case_id, datos_json, hash_calculado, aprobacion=True)\n    assert respuesta2 == \"ERROR: paquete rebotado"
+    }
+  }
+]

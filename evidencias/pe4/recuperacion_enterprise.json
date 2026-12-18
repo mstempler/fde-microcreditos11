@@ -1,0 +1,33 @@
+{
+  "scenario": "crash after authenticated approval, before graph resume",
+  "stages": [
+    {
+      "stage": "pause",
+      "thread_id": "recovery-thread",
+      "paused": true,
+      "version": 0,
+      "exit_code": 0
+    },
+    {
+      "stage": "approve-crash",
+      "approval_committed": true,
+      "thread_id": "recovery-thread",
+      "exit_code": 23
+    },
+    {
+      "stage": "resume",
+      "thread_id": "recovery-thread",
+      "version": 1,
+      "fin": "completo",
+      "exit_code": 0
+    },
+    {
+      "stage": "replay",
+      "thread_id": "recovery-thread",
+      "write_events": 1,
+      "version": 1,
+      "audit_valid": true,
+      "exit_code": 0
+    }
+  ]
+}

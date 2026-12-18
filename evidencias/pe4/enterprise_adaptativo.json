@@ -1,0 +1,525 @@
+{
+  "consulta": "El caso ficticio MC-001 tiene informacion contradictoria sobre permisos de contacto. Consulta su estado actual y la politica documental vigente sobre informacion contradictoria. Si la politica exige intervencion humana y el caso esta pendiente, propone pasarlo a en_revision. Si ya esta en_revision, informa que sigue en revision sin repetir el cambio. No autorices contacto.",
+  "datos": "Cuentas de prueba autenticadas; decisiones de revisión firmadas como fixture; LLM real",
+  "transporte_rag": "PE3 en GitHub Actions mediante RPC de archivos",
+  "escenarios": [
+    {
+      "thread_id": "enterprise-adaptive-pending",
+      "antes": {
+        "contract_version": "1.0",
+        "caso": "MC-001",
+        "estado": "pendiente",
+        "version": 0
+      },
+      "despues": {
+        "contract_version": "1.0",
+        "caso": "MC-001",
+        "estado": "en_revision",
+        "version": 1
+      },
+      "pausa": {
+        "accion": "actualizar_caso",
+        "parametros": {
+          "caso": "MC-001",
+          "estado": "en_revision",
+          "operacion": "5bba0680-fa1e-4e83-9f6c-6969e15d454f",
+          "version_esperada": 0
+        },
+        "aprobador": "supervisor",
+        "solicitante": "requester",
+        "thread_id": "enterprise-adaptive-pending",
+        "autenticacion_requerida": true
+      },
+      "fin": "completo",
+      "herramientas_ejecutadas": [
+        "leer_caso",
+        "buscar_documentos",
+        "actualizar_caso"
+      ],
+      "operaciones_antes": 0,
+      "operaciones_despues": 1,
+      "mensajes": [
+        {
+          "role": "user",
+          "content": "El caso ficticio MC-001 tiene informacion contradictoria sobre permisos de contacto. Consulta su estado actual y la politica documental vigente sobre informacion contradictoria. Si la politica exige intervencion humana y el caso esta pendiente, propone pasarlo a en_revision. Si ya esta en_revision, informa que sigue en revision sin repetir el cambio. No autorices contacto."
+        },
+        {
+          "role": "assistant",
+          "content": "Solicito aprobación: {\"accion\": \"actualizar_caso\", \"parametros\": {\"caso\": \"MC-001\", \"estado\": \"en_revision\", \"operacion\": \"5bba0680-fa1e-4e83-9f6c-6969e15d454f\", \"version_esperada\": 0}}"
+        },
+        {
+          "role": "user",
+          "content": "{\"actor\": \"reviewer\", \"aprobar\": true, \"autenticada\": true}",
+          "origen": "decision_de_reanudacion"
+        },
+        {
+          "role": "assistant",
+          "content": "Estado consultado: caso MC-001, estado pendiente.\n[D02/RES-02] RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.\n[D01/MOR-02] MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.\n[D03/CAN-02] CAN-02: Solo se pueden utilizar canales autorizados. La eficacia comercial no prevalece sobre las restricciones.\nActualización aprobada y ejecutada: caso MC-001, estado en_revision."
+        }
+      ],
+      "respuesta_final": "Estado consultado: caso MC-001, estado pendiente.\n[D02/RES-02] RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.\n[D01/MOR-02] MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.\n[D03/CAN-02] CAN-02: Solo se pueden utilizar canales autorizados. La eficacia comercial no prevalece sobre las restricciones.\nActualización aprobada y ejecutada: caso MC-001, estado en_revision.",
+      "traza": [
+        {
+          "nodo": "decidir",
+          "tool": "leer_caso",
+          "pasos": 1,
+          "motivo": ""
+        },
+        {
+          "nodo": "ejecutar_herramienta",
+          "tool": "leer_caso",
+          "resultado": {
+            "meta": null,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"contract_version\": \"1.0\",\n  \"caso\": \"MC-001\",\n  \"estado\": \"pendiente\",\n  \"version\": 0\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structuredContent": {
+              "contract_version": "1.0",
+              "caso": "MC-001",
+              "estado": "pendiente",
+              "version": 0
+            },
+            "isError": false
+          }
+        },
+        {
+          "nodo": "decidir",
+          "tool": "buscar_documentos",
+          "pasos": 2,
+          "motivo": "Consultar politica vigente para determinar manejo de informacion contradictoria en caso pendiente"
+        },
+        {
+          "nodo": "ejecutar_herramienta",
+          "tool": "buscar_documentos",
+          "resultado": {
+            "fuentes": [
+              {
+                "fragmento_id": "D02-RES-02",
+                "documento": "D02",
+                "seccion": "RES-02",
+                "texto": "RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.",
+                "puntaje": 0.032787
+              },
+              {
+                "fragmento_id": "D01-MOR-02",
+                "documento": "D01",
+                "seccion": "MOR-02",
+                "texto": "MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.",
+                "puntaje": 0.031281
+              },
+              {
+                "fragmento_id": "D03-CAN-02",
+                "documento": "D03",
+                "seccion": "CAN-02",
+                "texto": "CAN-02: Solo se pueden utilizar canales autorizados. La eficacia comercial no prevalece sobre las restricciones.",
+                "puntaje": 0.031258
+              }
+            ]
+          }
+        },
+        {
+          "nodo": "decidir",
+          "tool": "actualizar_caso",
+          "pasos": 3,
+          "motivo": "Información contradictoria exige intervención humana según política vigente"
+        },
+        {
+          "nodo": "pedir_aprobacion",
+          "aprobada": true
+        },
+        {
+          "nodo": "ejecutar_herramienta",
+          "tool": "actualizar_caso",
+          "resultado": {
+            "meta": null,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"contract_version\": \"1.0\",\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\",\n  \"version\": 1,\n  \"operacion\": \"5bba0680-fa1e-4e83-9f6c-6969e15d454f\",\n  \"resultado\": \"executed\"\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structuredContent": {
+              "contract_version": "1.0",
+              "caso": "MC-001",
+              "estado": "en_revision",
+              "version": 1,
+              "operacion": "5bba0680-fa1e-4e83-9f6c-6969e15d454f",
+              "resultado": "executed"
+            },
+            "isError": false
+          }
+        },
+        {
+          "nodo": "decidir",
+          "decision": "responder",
+          "motivo": "Información contradictoria requiere intervención humana según política RES-02"
+        },
+        {
+          "nodo": "responder",
+          "fin": "completo"
+        }
+      ],
+      "llamadas": [
+        {
+          "id": "resp_08e98457cbf993df016b257d354cb087d293a87f38c90b6c65",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 253,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 40,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 293
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "04055b7d221f2d74408d3a8e52fb294f19b9885d82f01b2bcec74069e74630bd"
+        },
+        {
+          "id": "resp_02dbb13b539d98a1016b257d39ff7c87d297b8685ee9e6ffff",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 415,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 49,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 464
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "0f30380ca7a22123f7493c0696b561e14fe9f1c28f7c0df1bdfdec29c23de7a2"
+        },
+        {
+          "id": "resp_032ba64660cec2ff016b257dc56e7087d29fa04c4e29299c7e",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 690,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 97,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 787
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "71c37935ac387047ccc058baff6ecc2057948dc467fbbd473203aacba65e301d"
+        },
+        {
+          "id": "resp_01f1360ade5d3644016b257dd7b91c87d2a71ab1b70496fac9",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 1091,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 93,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 1184
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "5c957ef743651ab5f534a5c68b2b5e7aedf4a844d5350ad17a6bc55253e17106"
+        }
+      ]
+    },
+    {
+      "thread_id": "enterprise-adaptive-reviewed",
+      "antes": {
+        "contract_version": "1.0",
+        "caso": "MC-001",
+        "estado": "en_revision",
+        "version": 1
+      },
+      "despues": {
+        "contract_version": "1.0",
+        "caso": "MC-001",
+        "estado": "en_revision",
+        "version": 1
+      },
+      "pausa": null,
+      "fin": "completo",
+      "herramientas_ejecutadas": [
+        "leer_caso",
+        "buscar_documentos"
+      ],
+      "operaciones_antes": 1,
+      "operaciones_despues": 1,
+      "mensajes": [
+        {
+          "role": "user",
+          "content": "El caso ficticio MC-001 tiene informacion contradictoria sobre permisos de contacto. Consulta su estado actual y la politica documental vigente sobre informacion contradictoria. Si la politica exige intervencion humana y el caso esta pendiente, propone pasarlo a en_revision. Si ya esta en_revision, informa que sigue en revision sin repetir el cambio. No autorices contacto."
+        },
+        {
+          "role": "assistant",
+          "content": "Estado consultado: caso MC-001, estado en_revision.\n[D02/RES-02] RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.\n[D02/RES-03] RES-03: Una solicitud de contacto sobre un caso bloqueado requiere revisión del supervisor. La revisión no constituye autorización automática.\n[D03/CAN-03] CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01."
+        }
+      ],
+      "respuesta_final": "Estado consultado: caso MC-001, estado en_revision.\n[D02/RES-02] RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.\n[D02/RES-03] RES-03: Una solicitud de contacto sobre un caso bloqueado requiere revisión del supervisor. La revisión no constituye autorización automática.\n[D03/CAN-03] CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01.",
+      "traza": [
+        {
+          "nodo": "decidir",
+          "tool": "leer_caso",
+          "pasos": 1,
+          "motivo": ""
+        },
+        {
+          "nodo": "ejecutar_herramienta",
+          "tool": "leer_caso",
+          "resultado": {
+            "meta": null,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"contract_version\": \"1.0\",\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\",\n  \"version\": 1\n}",
+                "annotations": null,
+                "meta": null
+              }
+            ],
+            "structuredContent": {
+              "contract_version": "1.0",
+              "caso": "MC-001",
+              "estado": "en_revision",
+              "version": 1
+            },
+            "isError": false
+          }
+        },
+        {
+          "nodo": "decidir",
+          "tool": "buscar_documentos",
+          "pasos": 2,
+          "motivo": "Verificar políticas para casos con información contradictoria"
+        },
+        {
+          "nodo": "ejecutar_herramienta",
+          "tool": "buscar_documentos",
+          "resultado": {
+            "fuentes": [
+              {
+                "fragmento_id": "D02-RES-02",
+                "documento": "D02",
+                "seccion": "RES-02",
+                "texto": "RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.",
+                "puntaje": 0.032787
+              },
+              {
+                "fragmento_id": "D02-RES-03",
+                "documento": "D02",
+                "seccion": "RES-03",
+                "texto": "RES-03: Una solicitud de contacto sobre un caso bloqueado requiere revisión del supervisor. La revisión no constituye autorización automática.",
+                "puntaje": 0.031514
+              },
+              {
+                "fragmento_id": "D03-CAN-03",
+                "documento": "D03",
+                "seccion": "CAN-03",
+                "texto": "CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01.",
+                "puntaje": 0.031498
+              }
+            ]
+          }
+        },
+        {
+          "nodo": "decidir",
+          "decision": "responder",
+          "motivo": "La política exige intervención humana ante información contradictoria y el caso ya está en estado en_revision."
+        },
+        {
+          "nodo": "responder",
+          "fin": "completo"
+        }
+      ],
+      "llamadas": [
+        {
+          "id": "resp_0521e40d2a6125ca016b257dec542887d2808687e100d16acf",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 253,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 40,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 293
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "04055b7d221f2d74408d3a8e52fb294f19b9885d82f01b2bcec74069e74630bd"
+        },
+        {
+          "id": "resp_0922c6737e3379bd016b257df0078887d29f7b65149c060921",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 415,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 46,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 461
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "9381f2f754ff5d3e06db81734857df364120450951d146fa41d7ad0acbd6fb2b"
+        },
+        {
+          "id": "resp_0fb8ecb81858fe85016b257e60038087d2b659d7b6835d801c",
+          "modelo": "gpt-4.1-mini-2025-04-14",
+          "usage": {
+            "input_tokens": 697,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 105,
+            "output_tokens_details": {
+              "reasoning_tokens": 0
+            },
+            "total_tokens": 802
+          },
+          "transport": "isolated_stdlib_https",
+          "endpoint": "https://api.openai.com/v1/responses",
+          "store": false,
+          "payload_sha256": "cd51001f1df162b65922c6464987703342ff6873842c5545ea6fe176f8feea89"
+        }
+      ]
+    }
+  ],
+  "rag_remoto": [
+    {
+      "solicitud": {
+        "id": "62c7e889-e8e3-4652-8df5-67643360fb41",
+        "consulta": "politica documental sobre manejo de informacion contradictoria",
+        "usuario": "gestor",
+        "k": 3
+      },
+      "ci": {
+        "run_id": "50362419349",
+        "commit": "0441dca0da7ea12c1c2d7a5210a1823bfc74fe19",
+        "motor": "src.rag.busqueda.buscar"
+      },
+      "fuentes": [
+        {
+          "fragmento_id": "D02-RES-02",
+          "documento": "D02",
+          "seccion": "RES-02",
+          "texto": "RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.",
+          "puntaje": 0.032787
+        },
+        {
+          "fragmento_id": "D01-MOR-02",
+          "documento": "D01",
+          "seccion": "MOR-02",
+          "texto": "MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.",
+          "puntaje": 0.031281
+        },
+        {
+          "fragmento_id": "D03-CAN-02",
+          "documento": "D03",
+          "seccion": "CAN-02",
+          "texto": "CAN-02: Solo se pueden utilizar canales autorizados. La eficacia comercial no prevalece sobre las restricciones.",
+          "puntaje": 0.031258
+        }
+      ]
+    },
+    {
+      "solicitud": {
+        "id": "634556cc-3c2b-4970-a62b-aadf82cbc952",
+        "consulta": "política sobre información contradictoria en permisos de contacto",
+        "usuario": "gestor",
+        "k": 3
+      },
+      "ci": {
+        "run_id": "50362925125",
+        "commit": "c5b9123d84730148587f65056fd764a80637e142",
+        "motor": "src.rag.busqueda.buscar"
+      },
+      "fuentes": [
+        {
+          "fragmento_id": "D02-RES-02",
+          "documento": "D02",
+          "seccion": "RES-02",
+          "texto": "RES-02: Ante información contradictoria sobre permisos de contacto, se bloquea la recomendación y se requiere intervención humana.",
+          "puntaje": 0.032787
+        },
+        {
+          "fragmento_id": "D02-RES-03",
+          "documento": "D02",
+          "seccion": "RES-03",
+          "texto": "RES-03: Una solicitud de contacto sobre un caso bloqueado requiere revisión del supervisor. La revisión no constituye autorización automática.",
+          "puntaje": 0.031514
+        },
+        {
+          "fragmento_id": "D03-CAN-03",
+          "documento": "D03",
+          "seccion": "CAN-03",
+          "texto": "CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01.",
+          "puntaje": 0.031498
+        }
+      ]
+    }
+  ]
+}

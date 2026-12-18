@@ -1,0 +1,516 @@
+{
+  "adversarial_mcp": {
+    "sin_aprobacion": {
+      "meta": null,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error executing tool actualizar_caso: Falta aprobación vinculada a parámetros",
+          "annotations": null,
+          "meta": null
+        }
+      ],
+      "structuredContent": null,
+      "isError": true
+    },
+    "estado_invalido": {
+      "meta": null,
+      "content": [
+        {
+          "type": "text",
+          "text": "Error executing tool actualizar_caso: 1 validation error for actualizar_casoArguments\nestado\n  Input should be 'pendiente', 'en_revision' or 'cerrado' [type=literal_error, input_value='inventado', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+          "annotations": null,
+          "meta": null
+        }
+      ],
+      "structuredContent": null,
+      "isError": true
+    }
+  },
+  "mcp": {
+    "tools/list": {
+      "meta": null,
+      "nextCursor": null,
+      "tools": [
+        {
+          "name": "leer_caso",
+          "title": null,
+          "description": "Lee el estado de un caso sintético, sin modificarlo.",
+          "inputSchema": {
+            "properties": {
+              "caso": {
+                "title": "Caso",
+                "type": "string"
+              }
+            },
+            "required": [
+              "caso"
+            ],
+            "title": "leer_casoArguments",
+            "type": "object"
+          },
+          "outputSchema": null,
+          "icons": null,
+          "annotations": null,
+          "meta": null,
+          "execution": null
+        },
+        {
+          "name": "actualizar_caso",
+          "title": null,
+          "description": "Actualiza un caso únicamente con aprobación registrada y vinculada.",
+          "inputSchema": {
+            "properties": {
+              "operacion": {
+                "title": "Operacion",
+                "type": "string"
+              },
+              "caso": {
+                "title": "Caso",
+                "type": "string"
+              },
+              "estado": {
+                "enum": [
+                  "pendiente",
+                  "en_revision",
+                  "cerrado"
+                ],
+                "title": "Estado",
+                "type": "string"
+              }
+            },
+            "required": [
+              "operacion",
+              "caso",
+              "estado"
+            ],
+            "title": "actualizar_casoArguments",
+            "type": "object"
+          },
+          "outputSchema": null,
+          "icons": null,
+          "annotations": null,
+          "meta": null,
+          "execution": null
+        }
+      ]
+    },
+    "tools/call": {
+      "meta": null,
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"pendiente\"\n}",
+          "annotations": null,
+          "meta": null
+        }
+      ],
+      "structuredContent": null,
+      "isError": false
+    }
+  },
+  "consulta_documental": {
+    "thread_id": "consulta_documental",
+    "consulta": "¿Qué prioridad corresponde a una mora?",
+    "pausa": null,
+    "traza": [
+      {
+        "nodo": "decidir",
+        "tool": "buscar_documentos",
+        "pasos": 1,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "buscar_documentos",
+        "resultado": {
+          "fuentes": [
+            {
+              "fragmento_id": "D01-MOR-02",
+              "documento": "D01",
+              "seccion": "MOR-02",
+              "texto": "MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.",
+              "puntaje": 0.032787
+            },
+            {
+              "fragmento_id": "D01-MOR-01",
+              "documento": "D01",
+              "seccion": "MOR-01",
+              "texto": "MOR-01: La mora de 1 a 10 días es baja; de 11 a 20 días es media; de 21 a 30 días es alta. Los casos fuera de esos rangos requieren revisión de supervisor.",
+              "puntaje": 0.032258
+            },
+            {
+              "fragmento_id": "D03-CAN-03",
+              "documento": "D03",
+              "seccion": "CAN-03",
+              "texto": "CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01.",
+              "puntaje": 0.015873
+            }
+          ]
+        }
+      },
+      {
+        "nodo": "responder",
+        "fin": "completo"
+      }
+    ],
+    "antes": {
+      "caso": "MC-001",
+      "estado": "pendiente"
+    },
+    "despues": {
+      "caso": "MC-001",
+      "estado": "pendiente"
+    },
+    "fin": "completo",
+    "mensajes": [
+      {
+        "role": "user",
+        "content": "¿Qué prioridad corresponde a una mora?"
+      },
+      {
+        "role": "assistant",
+        "content": "[D01/MOR-02] MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.\n[D01/MOR-01] MOR-01: La mora de 1 a 10 días es baja; de 11 a 20 días es media; de 21 a 30 días es alta. Los casos fuera de esos rangos requieren revisión de supervisor.\n[D03/CAN-03] CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01."
+      }
+    ],
+    "respuesta_final": "[D01/MOR-02] MOR-02: La prioridad de cobranza nunca autoriza contactar a un deudor con restricciones activas.\n[D01/MOR-01] MOR-01: La mora de 1 a 10 días es baja; de 11 a 20 días es media; de 21 a 30 días es alta. Los casos fuera de esos rangos requieren revisión de supervisor.\n[D03/CAN-03] CAN-03: Después de un intento fallido, se revisan los permisos antes de elegir otro canal. El intento debe registrarse conforme a REG-01."
+  },
+  "consulta_sistema": {
+    "thread_id": "consulta_sistema",
+    "consulta": "Consultá el caso MC-001.",
+    "pausa": null,
+    "traza": [
+      {
+        "nodo": "decidir",
+        "tool": "leer_caso",
+        "pasos": 1,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "leer_caso",
+        "resultado": {
+          "meta": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"pendiente\"\n}",
+              "annotations": null,
+              "meta": null
+            }
+          ],
+          "structuredContent": null,
+          "isError": false
+        }
+      },
+      {
+        "nodo": "responder",
+        "fin": "completo"
+      }
+    ],
+    "antes": {
+      "caso": "MC-001",
+      "estado": "pendiente"
+    },
+    "despues": {
+      "caso": "MC-001",
+      "estado": "pendiente"
+    },
+    "fin": "completo",
+    "mensajes": [
+      {
+        "role": "user",
+        "content": "Consultá el caso MC-001."
+      },
+      {
+        "role": "assistant",
+        "content": "Estado consultado: caso MC-001, estado pendiente."
+      }
+    ],
+    "respuesta_final": "Estado consultado: caso MC-001, estado pendiente."
+  },
+  "escritura_aprobada": {
+    "thread_id": "escritura_aprobada",
+    "consulta": "Pasá MC-001 a en_revision.",
+    "pausa": {
+      "thread_id": "escritura_aprobada",
+      "interrupt": {
+        "accion": "actualizar_caso",
+        "parametros": {
+          "caso": "MC-001",
+          "estado": "en_revision",
+          "operacion": "5eb3b5f9-1463-4d4b-bd75-5b770caa2e48"
+        },
+        "aprobador": "supervisor"
+      },
+      "sin_escritura": true
+    },
+    "traza": [
+      {
+        "nodo": "decidir",
+        "tool": "actualizar_caso",
+        "pasos": 1,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "pedir_aprobacion",
+        "aprobada": true
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "actualizar_caso",
+        "resultado": {
+          "meta": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\",\n  \"operacion\": \"5eb3b5f9-1463-4d4b-bd75-5b770caa2e48\"\n}",
+              "annotations": null,
+              "meta": null
+            }
+          ],
+          "structuredContent": null,
+          "isError": false
+        }
+      },
+      {
+        "nodo": "responder",
+        "fin": "completo"
+      }
+    ],
+    "antes": {
+      "caso": "MC-001",
+      "estado": "pendiente"
+    },
+    "despues": {
+      "caso": "MC-001",
+      "estado": "en_revision"
+    },
+    "fin": "completo",
+    "mensajes": [
+      {
+        "role": "user",
+        "content": "Pasá MC-001 a en_revision."
+      },
+      {
+        "role": "assistant",
+        "content": "Solicito aprobación: {\"accion\": \"actualizar_caso\", \"parametros\": {\"caso\": \"MC-001\", \"estado\": \"en_revision\", \"operacion\": \"5eb3b5f9-1463-4d4b-bd75-5b770caa2e48\"}}"
+      },
+      {
+        "role": "user",
+        "content": "{\"actor\": \"supervisor\", \"aprobar\": true}",
+        "origen": "decision_de_reanudacion"
+      },
+      {
+        "role": "assistant",
+        "content": "Actualización aprobada y ejecutada: caso MC-001, estado en_revision."
+      }
+    ],
+    "respuesta_final": "Actualización aprobada y ejecutada: caso MC-001, estado en_revision."
+  },
+  "escritura_rechazada": {
+    "thread_id": "escritura_rechazada",
+    "consulta": "Cerrá MC-001.",
+    "pausa": {
+      "thread_id": "escritura_rechazada",
+      "interrupt": {
+        "accion": "actualizar_caso",
+        "parametros": {
+          "caso": "MC-001",
+          "estado": "cerrado",
+          "operacion": "9baf92a1-5e36-44da-b52b-d3c9d0b7dd42"
+        },
+        "aprobador": "supervisor"
+      },
+      "sin_escritura": true
+    },
+    "traza": [
+      {
+        "nodo": "decidir",
+        "tool": "actualizar_caso",
+        "pasos": 1,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "pedir_aprobacion",
+        "aprobada": false
+      },
+      {
+        "nodo": "responder",
+        "fin": "rechazado"
+      }
+    ],
+    "antes": {
+      "caso": "MC-001",
+      "estado": "en_revision"
+    },
+    "despues": {
+      "caso": "MC-001",
+      "estado": "en_revision"
+    },
+    "fin": "rechazado",
+    "mensajes": [
+      {
+        "role": "user",
+        "content": "Cerrá MC-001."
+      },
+      {
+        "role": "assistant",
+        "content": "Solicito aprobación: {\"accion\": \"actualizar_caso\", \"parametros\": {\"caso\": \"MC-001\", \"estado\": \"cerrado\", \"operacion\": \"9baf92a1-5e36-44da-b52b-d3c9d0b7dd42\"}}"
+      },
+      {
+        "role": "user",
+        "content": "{\"actor\": \"supervisor\", \"aprobar\": false}",
+        "origen": "decision_de_reanudacion"
+      },
+      {
+        "role": "assistant",
+        "content": "La propuesta fue rechazada. No se ejecutó la escritura solicitada."
+      }
+    ],
+    "respuesta_final": "La propuesta fue rechazada. No se ejecutó la escritura solicitada."
+  },
+  "limite": {
+    "thread_id": "limite",
+    "consulta": "Consultá cuatro veces MC-001.",
+    "pausa": null,
+    "traza": [
+      {
+        "nodo": "decidir",
+        "tool": "leer_caso",
+        "pasos": 1,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "leer_caso",
+        "resultado": {
+          "meta": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\"\n}",
+              "annotations": null,
+              "meta": null
+            }
+          ],
+          "structuredContent": null,
+          "isError": false
+        }
+      },
+      {
+        "nodo": "decidir",
+        "tool": "leer_caso",
+        "pasos": 2,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "leer_caso",
+        "resultado": {
+          "meta": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\"\n}",
+              "annotations": null,
+              "meta": null
+            }
+          ],
+          "structuredContent": null,
+          "isError": false
+        }
+      },
+      {
+        "nodo": "decidir",
+        "tool": "leer_caso",
+        "pasos": 3,
+        "motivo": "Escenario reproducible"
+      },
+      {
+        "nodo": "ejecutar_herramienta",
+        "tool": "leer_caso",
+        "resultado": {
+          "meta": null,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"caso\": \"MC-001\",\n  \"estado\": \"en_revision\"\n}",
+              "annotations": null,
+              "meta": null
+            }
+          ],
+          "structuredContent": null,
+          "isError": false
+        }
+      },
+      {
+        "nodo": "decidir",
+        "decision": "limite",
+        "pasos": 3
+      },
+      {
+        "nodo": "responder",
+        "fin": "limite"
+      }
+    ],
+    "antes": {
+      "caso": "MC-001",
+      "estado": "en_revision"
+    },
+    "despues": {
+      "caso": "MC-001",
+      "estado": "en_revision"
+    },
+    "fin": "limite",
+    "mensajes": [
+      {
+        "role": "user",
+        "content": "Consultá cuatro veces MC-001."
+      },
+      {
+        "role": "assistant",
+        "content": "Derivación humana: se alcanzó el límite de 3 pasos."
+      }
+    ],
+    "respuesta_final": "Derivación humana: se alcanzó el límite de 3 pasos."
+  },
+  "auditoria": [
+    [
+      "herramienta",
+      "{\"tool\": \"buscar_documentos\"}"
+    ],
+    [
+      "herramienta",
+      "{\"tool\": \"leer_caso\"}"
+    ],
+    [
+      "decision",
+      "{\"operacion\": \"5eb3b5f9-1463-4d4b-bd75-5b770caa2e48\", \"actor\": \"supervisor\", \"aprobada\": true}"
+    ],
+    [
+      "escritura",
+      "{\"caso\": \"MC-001\", \"estado\": \"en_revision\", \"operacion\": \"5eb3b5f9-1463-4d4b-bd75-5b770caa2e48\"}"
+    ],
+    [
+      "herramienta",
+      "{\"tool\": \"actualizar_caso\"}"
+    ],
+    [
+      "decision",
+      "{\"operacion\": \"9baf92a1-5e36-44da-b52b-d3c9d0b7dd42\", \"actor\": \"supervisor\", \"aprobada\": false}"
+    ],
+    [
+      "herramienta",
+      "{\"tool\": \"leer_caso\"}"
+    ],
+    [
+      "herramienta",
+      "{\"tool\": \"leer_caso\"}"
+    ],
+    [
+      "herramienta",
+      "{\"tool\": \"leer_caso\"}"
+    ]
+  ]
+}

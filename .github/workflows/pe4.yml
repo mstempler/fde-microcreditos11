@@ -1,0 +1,38 @@
+name: PE4 verification
+on:
+  push:
+    branches: [pe4-orquestacion-supervisada]
+  pull_request:
+    paths: ['src/pe4/**', 'tests/test_pe4.py', 'requirements-pe4.txt', '.github/workflows/pe4.yml']
+env:
+  LANGSMITH_TRACING: "false"
+  LANGCHAIN_TRACING_V2: "false"
+  OTEL_SDK_DISABLED: "true"
+  ANONYMIZED_TELEMETRY: "false"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-pe4.txt
+      - run: python -m src.pe4.validate_enterprise
+      - run: python -m src.pe4.enterprise_demo
+      - run: python -m src.pe4.recovery_test
+      - run: python -m src.rag.ingesta
+      - run: python -m src.pe4.rag_job
+      - run: python -m src.pe4.demo | tee pe4-execution.log
+        shell: bash
+      - run: cat evidencias/pe4/grafo.mmd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pe4-evidence
+          path: |
+            evidencias/pe4/
+            pe4-execution.log

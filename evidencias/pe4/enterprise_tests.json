@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-18T18:11:49.058651+00:00",
-  "tests_run": 35,
+  "utc": "2026-12-18T18:23:57.689898+00:00",
+  "tests_run": 38,
   "failures": 0,
   "errors": 0,
   "cases": [
@@ -142,6 +142,18 @@
     },
     {
       "test": "test_pe4_enterprise.EnterpriseControls.test_wrong_role_cannot_sign",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_isolated_provider.IsolatedProviderTests.test_planner_filters_worker_environment_and_records_provenance",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_isolated_provider.IsolatedProviderTests.test_worker_fixed_destination_and_no_redirect",
+      "status": "passed"
+    },
+    {
+      "test": "test_pe4_isolated_provider.IsolatedProviderTests.test_worker_rejects_extra_destination_and_storage",
       "status": "passed"
     }
   ]

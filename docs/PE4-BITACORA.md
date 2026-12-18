@@ -44,3 +44,13 @@ La prueba multiproceso confirmó caída exit_code=23 después de aprobar y
 reanudación/replay con una sola escritura. No es una caída inventada.
 La repetición adaptativa enterprise fue detenida por auto-review por
 telemetría no autorizada. No se contabiliza ni se intenta eludir ese bloqueo.
+
+## Cierre del incidente, 18 diciembre 2026
+El bloqueo posterior identificó telemetría de Visual Studio. El usuario
+estableció el opt-out antes del arranque y reinició Codex; la herramienta
+confirmó el valor heredado. El grafo y MCP se mantuvieron sin red, con inferencia
+en worker stdlib aislado. Se corrigió UnicodeDecodeError real con -X utf8.
+38 pruebas pasan; la ejecución final terminó exit_code=0 con dos sesiones,
+siete llamadas LLM reales, una operación aprobada y cero operaciones nuevas
+en la segunda. Ver PE4-INCIDENTE-EGRESO.md y los JSON finales. Los intentos
+anteriores bloqueados no se cuentan como ejecuciones completadas.

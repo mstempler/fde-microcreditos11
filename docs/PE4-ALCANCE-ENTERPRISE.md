@@ -18,8 +18,8 @@ fixtures automatizados, no aprobaciones humanas ejecutadas por una persona.
 | Egreso | Tests sin red; cliente restringe Responses a api.openai.com | offline.py, egress.py; dos pruebas |
 | Operación | CLI de provisión/revisión/verificación/backup | PE4-RUNBOOK.md |
 
-35 pruebas pasan en Windows y GitHub Actions, commit
-208b1c7b30ac9730e423cd5abe414459f77b7ce1. Son pruebas funcionales,
+38 pruebas pasan en Windows y GitHub Actions. El cierre del incidente se
+registra en evidencias/pe4/incidente_egreso.json y PE4-INCIDENTE-EGRESO.md. Son pruebas funcionales,
 adversariales y de recuperación; no certifican seguridad absoluta ni capacidad
 de producción multiusuario.
 
@@ -31,13 +31,17 @@ modelo. No se presenta como auditoría externa inmutable ni servicio público.
 El adaptador legacy es probado contra un gateway ficticio, no un sistema real.
 SSO corporativo, KMS y un backend real corresponden al contexto de despliegue.
 
-## Bloqueo observado
-La repetición adicional que combina perfil enterprise y planificador adaptativo
-real fue detenida por auto-review: informó telemetría externa no autorizada.
-No existe resultado completo de esa ejecución y no se cuenta como evidencia.
-El destino y el payload no fueron identificados en la respuesta de rechazo;
-no se afirma que hubo una filtración ni que el control haya sido superado.
-La evidencia adaptativa previa del perfil académico y la prueba de inyección
-con LLM enterprise sí tienen archivos de ejecución completos. El perfil
-enterprise tiene integración MCP/grafo y recuperación reales sin red.
-No se autorizó telemetría ni se debilitó la revisión automática.
+## Incidente de egreso cerrado
+La validación enterprise adaptativa se completó con LLM real, RAG PE3 real y
+MCP autenticado. Un caso pendiente exige aprobación firmada y produce una
+operación; el caso ya en revisión termina sin nuevas operaciones.
+enterprise_adaptativo.json conserva diálogos, trazas, IDs/usage y procedencia RAG.
+
+Auto-review había identificado telemetría de Visual Studio. El opt-out de
+PowerShell debía existir antes de arrancar el proceso; el usuario lo configuró
+y reinició Codex. Se verificó su valor heredado antes de la prueba exitosa.
+El grafo y MCP mantienen la red bloqueada. La inferencia usa un proceso Python
+-I con biblioteca estándar, destino HTTPS fijo y redirecciones prohibidas;
+no se carga el SDK de trazas en ese proceso. No se habilitó telemetría ni se
+eludió auto-review. La observación de cero intentos bloqueados corresponde al
+proceso del grafo; no constituye una captura global de tráfico del equipo.

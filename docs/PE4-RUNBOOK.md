@@ -50,6 +50,8 @@ Recuperación y MCP stdio se prueban con red bloqueada. Desactivar telemetría
 opcional no equivale a probar que cualquier dependencia carece de egreso.
 egress.py restringe el cliente al endpoint Responses oficial; sus tests
 incluyen destino ajeno denegado y transporte oficial simulado.
-La prueba adaptativa enterprise real permanece bloqueada por auto-review;
-no reintentar por otra vía ni autorizar un destino desconocido.
+La validación adaptativa enterprise se ejecuta con python -m src.pe4.incident_validation.
+El host y MCP tienen red bloqueada; solo el worker aislado llama Responses.
+En PowerShell, POWERSHELL_TELEMETRY_OPTOUT=1 debe existir antes del arranque.
+Ver PE4-INCIDENTE-EGRESO.md para causa observada, corrección y prueba real.
 Ver PE4-ALCANCE-ENTERPRISE.md para la delimitación exacta.

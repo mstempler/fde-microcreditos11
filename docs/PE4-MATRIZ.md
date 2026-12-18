@@ -33,18 +33,20 @@ migración y segundo adaptador legacy tienen pruebas concretas.
 Ver PE4-ALCANCE-ENTERPRISE.md y PE4-RUNBOOK.md.
 
 ## Resultado comprobado
-Commit de código: 208b1c7b30ac9730e423cd5abe414459f77b7ce1.
-35/35 pruebas pasan en Windows y CI.
-PE4 push: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356984963
-PE4 PR: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356993021
-Regresión PE3: https://github.com/mstempler/fde-microcreditos11/actions/runs/50356992994
+38/38 pruebas pasan en Windows y CI.
+Código de aislamiento validado: d49455312afdef2d1d79b29570e7b3d76e2d9cce.
+RAG de la ejecución final: runs 50362419349 y 50362925125.
+CI y regresión final: consultar checks del PR #3.
 Las decisiones de demos son fixtures; no se atribuyen a un humano real.
 LLM básico/adaptativo y prueba de inyección tienen evidencia separada.
-La repetición adaptativa enterprise adicional fue bloqueada por auto-review
-y no se incluye como ejecución completada.
+La ejecución enterprise adaptativa se completó tras desactivar telemetría de
+arranque y aislar la inferencia: siete llamadas LLM reales, un cambio aprobado
+y cero operaciones nuevas para el caso ya revisado. Archivos:
+enterprise_adaptativo.json e incidente_egreso.json.
 
 ## Recomendación
 GO para revisión interna de los requisitos académicos con las evidencias
-anteriores; no es una calificación garantizada. NO-GO para declarar terminada
-la validación enterprise integral con LLM mientras su ejecución adicional
-permanezca bloqueada. No se entrega, fusiona ni genera PDF.
+anteriores y del valor enterprise definido para PE4. Incidente cerrado y
+validación adicional completada; no es una calificación garantizada ni una
+certificación de producción. Pendiente únicamente la aprobación interna del
+usuario. No se entrega, fusiona ni genera PDF.

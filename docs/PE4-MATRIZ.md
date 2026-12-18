@@ -1,7 +1,9 @@
 # Matriz de cumplimiento PE4
 Base preservada: pe3-hardening, 2ec3bd53924cb8d645e39a07156717e06010e174.
 Rama: pe4-orquestacion-supervisada. PR #3 en borrador, sin fusionar.
-No se modificaron archivos de PE1, PE2, PE3 ni la rama Playground.
+Código y entregables PE1–PE3, ramas originales y Playground preservados.
+Solo se ajusta en la rama PE4 el workflow heredado de regresión PE3: se fija
+tokenizers==0.22.1 al instalar dependencias. No se omite ninguna prueba.
 
 | Criterio oficial | Peso | Evidencia verificable |
 |---|---:|---|

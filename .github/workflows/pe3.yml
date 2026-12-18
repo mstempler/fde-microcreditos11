@@ -20,7 +20,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        # PE4 branch: retain PE3 regression checks with the compatible tokenizer.
+        run: python -m pip install -r requirements.txt "tokenizers==0.22.1"
       - name: Ingest PE3 documents
         run: python -m src.rag.ingesta
       - name: Verify ACL in ChromaDB and at the model boundary

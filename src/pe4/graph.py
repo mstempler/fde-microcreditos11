@@ -16,7 +16,7 @@ class Estado(TypedDict, total=False):
     fin: str
     traza: Annotated[list[dict], operator.add]
 
-def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None):
+def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None, planner=None):
     if type(max_pasos) is not int or not 1 <= max_pasos <= 30:
         raise ValueError("MAX_PASOS debe estar entre 1 y 30")
     if buscar is None:
@@ -27,9 +27,11 @@ def crear_grafo(checkpointer, backend, session, max_pasos=6, buscar=None):
         i = s.get("indice", 0)
         if pasos >= max_pasos:
             return {"fin": "limite", "traza": [{"nodo":"decidir","decision":"limite","pasos":pasos}]}
-        if i >= len(s["plan"]):
+        if planner is None and i >= len(s.get("plan", [])):
             return {"fin":"completo"}
-        action = dict(s["plan"][i])
+        action = planner(s) if planner else dict(s["plan"][i])
+        if action["tool"] == "responder":
+            return {"fin":"completo"}
         if action["tool"] not in ("buscar_documentos", "leer_caso", "actualizar_caso"):
             return {"fin":"herramienta_denegada"}
         if action["tool"] == "actualizar_caso":
